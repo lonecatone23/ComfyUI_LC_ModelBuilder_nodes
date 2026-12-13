@@ -339,6 +339,7 @@ Does every picture of a character dataset still look like her? Compares each fac
 5. 💡 The **LC Face Variety Test** workflow in `workflows/` also uses **LC Image Batch From Folder** from [ComfyUI_LC123_nodes](https://github.com/lonecatone23/ComfyUI_LC123_nodes) (v1.40.0 or newer).
    - **LC Model Merge Any Precision Test**, **LC LoRA Extract Test**, **LoRA Test** and **Model test** (A / B tests with **LC Scoreboard 🏆**) are in `workflows/` too. They use LC123 nodes, and **LoRA Test** also uses LC Vision.
    - **LC Krea2 Block Merge** (Block Merge Advanced, Semantic Vector Tuner, re-inject and save) and **LC ModelBuilder Node Examples** (every node, one group per job, switched on one group at a time) are there too.
+   - So are **LC Krea2 LoRA Editor V1.1**, **LC Krea2 LoRA Merger**, **LC Anima LoRA Editor**, **LC Model Fingerprint V1.1**, **LC Model Quantize**, **LC VAE Merge**, **Model test v2** and **Model test Multi**.
 6. 💡 Hard-refresh your browser (`Ctrl+Shift+R`) after updating, so the new JS chrome actually loads.
 
 ---
