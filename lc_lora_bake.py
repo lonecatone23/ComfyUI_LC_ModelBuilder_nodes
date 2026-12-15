@@ -150,8 +150,17 @@ class LCLoRABake:
         name = filename.strip().replace("\\", "/").strip("/") or "baked/model_baked"
         if not name.endswith(".safetensors"):
             name += ".safetensors"
-        dst = os.path.join(os.path.dirname(src), name)
-        if os.path.abspath(dst) == os.path.abspath(src):
+        if os.path.isabs(name) or ":" in name or ".." in name.split("/"):
+            raise ValueError("filename must be a plain name or subfolder/name inside the model's folder (no drive, / start or ..).")
+        base = os.path.realpath(os.path.dirname(src))
+        dst = os.path.realpath(os.path.join(base, name))
+        try:
+            inside = os.path.commonpath([dst, base]) == base
+        except ValueError:  # another drive
+            inside = False
+        if not inside:
+            raise ValueError("filename must stay inside the source model's folder.")
+        if dst == os.path.realpath(src):
             raise ValueError("The filename would overwrite the source model.")
         r = bake(src, loras, dst, blocks_curve, outside_blocks, device)
         parts = ", ".join(f"{x['name']} x{x['strength']} ({x['matched']} of {x['lora_modules']} modules matched)" for x in r["recipe"]["loras"])
