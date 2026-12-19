@@ -4,11 +4,10 @@ LC Krea2 Semantic Vector Tuner
 Single-model weight amplifier/attenuator, not a merge — one MODEL in, the
 same MODEL out with specific regions scaled up or down. Ported from the
 ArthemySDXLModelTuner mechanism of Arthemy's SDXL Suite (same repo, same
-ComfyUI instance): for each real weight tensor, bake any existing patches
-via comfy.lora.calculate_weight, scale the baked tensor by a per-region
-target multiplier, and add the difference back as a patch via
-ModelPatcher.add_patches. No hand-rolled patching semantics — this is
-Arthemy's own proven approach, re-pointed at Krea2's real prefixes instead
+ComfyUI instance): each real weight, with the patches already on it, is
+scaled by a per-region target multiplier. The scaling itself is core's
+strength_model in ModelPatcher.add_patches, so it runs on the decoded
+weight (fp8 and int8 included) and keeps no copies. Re-pointed at Krea2's real prefixes instead
 of SDXL's input_blocks/middle_block/output_blocks layout.
 
 Region grouping reuses the exact same 28-block low/mid/high zones and the
@@ -26,7 +25,7 @@ from __future__ import annotations
 
 import re
 
-import comfy.lora
+import torch
 
 from .lc_krea2_block_merge import (
     _NAMED_PREFIXES,
@@ -36,6 +35,7 @@ from .lc_krea2_block_merge import (
     _ZONE_BOUNDS,
     parse_curve,
 )
+from .lc_model_merge_any import _SKIP_SUFFIX, _is_quant, _param
 
 _ZONE_LOW_END, _ZONE_MID_END = _ZONE_BOUNDS
 
@@ -93,9 +93,7 @@ class LCKrea2SemanticVectorTuner:
     CATEGORY = "LC ModelBuilder/Krea2"
     DESCRIPTION = (
         "Amplify or attenuate specific regions of a single Krea2 checkpoint's weights. Not a merge. "
-        "Reuses Arthemy SDXL Suite's own tuning mechanism (bake existing patches, scale, re-patch the "
-        "delta via ModelPatcher.add_patches) pointed at Krea2's real block/region prefixes instead of "
-        "SDXL's UNet layout. 3 zone sliders cover the 28 uniform blocks (with an optional per-block "
+        "Works at any precision, and scales the LoRAs wired in before it too. 3 zone sliders cover the 28 uniform blocks (with an optional per-block "
         "override string for finer control); the 10 named, architecturally distinct regions each get "
         "their own slider."
     )
@@ -129,7 +127,7 @@ class LCKrea2SemanticVectorTuner:
 
         m = model.clone()
         base_sd = m.model.state_dict()
-        patches_to_add = {}
+        scaled = {}  # multiplier -> weights that get it
         active_patches = 0
         valid_keys = m.model_keys if hasattr(m, "model_keys") else None
 
@@ -159,29 +157,17 @@ class LCKrea2SemanticVectorTuner:
                 continue
             if valid_keys is not None and k not in valid_keys:
                 continue
+            if k.endswith(_SKIP_SUFFIX) or not base_weight.is_floating_point() and not _is_quant(_param(m, k)):
+                continue  # a quantized layer's scale / settings, not a weight
 
-            patch_key = k
-            # a model a sampler has loaded holds its patches baked in, the original in backup (as core's get_key_patches)
-            bk = m.backup.get(patch_key) if hasattr(m, "backup") else None
-            if bk is not None:
-                base_weight = bk.weight
-
-            current_patches = m.patches.get(patch_key, [])
-            if current_patches:
-                baked_weight = comfy.lora.calculate_weight(current_patches, base_weight.clone(), patch_key)
-            else:
-                baked_weight = base_weight.clone()
-
-            baked_float = baked_weight.float()
-            v_modified = baked_float + (baked_float * strength)
-            v_target = v_modified.to(base_weight.dtype)
-            delta = v_target.float() - baked_float
-
-            patches_to_add[patch_key] = (delta.cpu(),)
+            scaled.setdefault(target_weight, []).append(k)
             active_patches += 1
 
-        if patches_to_add:
-            m.add_patches(patches_to_add, 1.0)
+        # "weight x multiplier" on top of the patches already there (LoRAs, merges). ComfyUI does it on the decoded
+        # weight, so it is right at any precision and nothing is copied. The patch itself adds 0.
+        zero = (torch.zeros(1),)
+        for multiplier, keys in scaled.items():
+            m.add_patches({k: zero for k in keys}, 0.0, multiplier)
 
         info = (
             f"Krea2 Tuned | mode={mode} | base={base_scale:.2f} "

@@ -34,7 +34,8 @@ import comfy.utils
 import folder_paths
 
 from . import lc_gguf_quants as gq
-from .lc_model_merge_any import _dequant, _is_quant
+from .lc_checkpoint_save import needed_to_load
+from .lc_model_merge_any import _SKIP_SUFFIX, _dequant, _is_quant, _param
 
 WIRED = "(use the model input)"
 
@@ -105,10 +106,17 @@ class _ModelSource:
         mm.unload_all_models()  # puts back any weights a sampler patched in place, so patches are applied once
         mm.soft_empty_cache()
         self.mp = model
-        self.sd = model.model.diffusion_model.state_dict()
+        # a quantized layer's state_dict is its raw numbers plus separate scale keys: take the layer's own weight, which
+        # decodes to the real values, and leave the old scale keys out of the new file
+        self.sd = {}
+        for k, t in model.model.diffusion_model.state_dict().items():
+            if not k.endswith(_SKIP_SUFFIX):
+                live = _param(model, f"diffusion_model.{k}")
+                self.sd[k] = live if isinstance(live, torch.Tensor) else t
         self.patches = getattr(model, "patches", {}) or {}
         self.name = "model"
         self.notes = []
+        self.meta = {}
         self.policy_prefix = ""
         big = [t for t in self.sd.values() if t.dim() == 2 and t.numel() >= _MIN_ELEMENTS]
         if any(_is_quant(t) for t in big):
@@ -149,7 +157,9 @@ class _FileSource:
             n = struct.unpack("<Q", f.read(8))[0]
             head = json.loads(f.read(n))
         self.base = 8 + n
-        head.pop("__metadata__", None)
+        # the settings ComfyUI needs to load this model (LTX and PDD keep theirs in the header)
+        self.meta = {k: v for k, v in (head.pop("__metadata__", None) or {}).items()
+                     if needed_to_load(k) and k != "_quantization_metadata"}
         self.head = head
         allk = list(head.keys())
         self.pre = self.PREFIX if any(k.startswith(self.PREFIX) for k in allk) else ""
@@ -498,8 +508,8 @@ class LCModelQuantize:
     def _write_native(self, src, keys, plan, out, dev, stats, pbar, fmt_name):
         from comfy.quant_ops import QUANT_ALGOS, QuantizedTensor, get_layout_class
 
-        meta = {"format": "pt", "lc_quantize": json.dumps({"format": fmt_name})}
-        w_out = _StreamSafetensors(out, sum(len(k) + 160 for k in keys) * 4, meta)
+        meta = {**src.meta, "format": "pt", "lc_quantize": json.dumps({"format": fmt_name})}
+        w_out = _StreamSafetensors(out, sum(len(k) + 160 for k in keys) * 4 + len(json.dumps(meta)), meta)
         try:
             for k in keys:
                 mm.throw_exception_if_processing_interrupted()

@@ -140,6 +140,13 @@ METADATA_INPUT = (
 )
 # load-critical fields (other tools' quant formats keep their layer setup here) and the two that help whoever uses it
 _NECESSARY = ("_quantization_metadata", "format", "modelspec.architecture", "modelspec.trigger_phrase")
+# what ComfyUI itself reads to load a model: LTX / PDD settings, MiniMax H3 still VAEs and ControlNets, TAEs, Anima LLLite
+_LOAD_KEYS = ("_quantization_metadata", "config", "tae_latent_channels", "h3_t1_direct", "h3_t1_output_slice",
+              "control_blocks_places", "inpaint_masked_pixel_mode", "minimax_h3_fun_controlnet")
+
+
+def needed_to_load(key):
+    return key in _LOAD_KEYS or key.startswith("lllite.")
 
 
 def trim_metadata(meta, mode):
@@ -148,7 +155,7 @@ def trim_metadata(meta, mode):
     if mode != "necessary only":
         return meta
     meta = meta or {}
-    out = {k: v for k, v in meta.items() if k in _NECESSARY}
+    out = {k: v for k, v in meta.items() if k in _NECESSARY or needed_to_load(k)}
     if "modelspec.trigger_phrase" not in out:
         words = meta.get("ss_trigger_word")
         if not words and meta.get("ss_tag_frequency"):

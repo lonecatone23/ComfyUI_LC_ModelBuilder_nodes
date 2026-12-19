@@ -31,6 +31,8 @@ Model and checkpoint merging tools by lonecatone23. Companion pack to [ComfyUI_L
 | LC LoRA Extract | Turns a finetune into a LoRA: finetuned minus its base, all layers, blocks only or a custom block list. Unchanged layers are left out of the file. |
 | LC Anima LoRA Editor / Block Scan / Merge | 🧪 **BETA, still in testing.** The three Krea 2 LoRA tools for Anima: same controls, Anima's 28 blocks and layer types. The Block Scan scores anime faces with CCIP. |
 | LC MOSS LoRA Editor / Block Scan / Merge | 🧪 **BETA, still in testing.** The three Krea 2 LoRA tools for MOSS Image: its 42 layers, and q / k / v LoRAs joined into qkv. |
+| LC H3 LoRA Editor | 🧪 **BETA, still in testing.** The Krea 2 LoRA Editor for MiniMax H3 and H3 Image: its 50 blocks. |
+| LC Krea2 LoRA Blocks 🎚️ / LC H3 LoRA Blocks 🎚️ | Load a LoRA with a strength per block: pick a block group to turn down or drag the bars. |
 | LC Scoreboard 🏆 | Head-to-head counter for A / B tests: #1 Win / Tie / #2 Win buttons, a reset, and the leader and percentages shown on the node. |
 
 ### LC Krea2 Block Merge Advanced
@@ -68,7 +70,7 @@ The Krea2 Block Merge Advanced for Anima: same curve, drag modes and preset savi
 
 ### LC Krea2 Semantic Vector Tuner
 
-Not a merge — this one takes a single checkpoint and turns specific regions up or down. Ported from the `ArthemySDXLModelTuner` mechanism of Arthemy's SDXL Suite: it bakes any patches already on a weight, scales the baked tensor by a target multiplier, and re-patches the difference. Same proven patching approach, re-pointed at Krea2's real prefixes instead of SDXL's UNet layout.
+Not a merge — this one takes a single checkpoint and turns specific regions up or down. Ported from the `ArthemySDXLModelTuner` mechanism of Arthemy's SDXL Suite: each weight, with the LoRAs and merges already on it, is scaled by a target multiplier. Works at any precision (fp8 and int8 included), re-pointed at Krea2's real prefixes instead of SDXL's UNet layout.
 
 - **`mode`**: `Soft Value` dampens the 0-2 sliders so nothing above 1.0 overdrives past roughly 1.13x — safe for exploring. `Real Value` applies the slider as a literal multiplier.
 - **`low_blocks` / `mid_blocks` / `high_blocks`**: scale the same three zones (0-8 / 9-17 / 18-27) as Block Merge Advanced's graph. 💡 Krea2's 28 blocks are architecturally uniform — unlike SDXL's UNet, there's no verified evidence they specialize by depth, so this node doesn't invent named sub-groups the way Arthemy's SDXL tuner does. `blocks_override` (a 28-value comma list) is there if you want finer control than three zones.

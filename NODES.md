@@ -26,5 +26,14 @@ Registered class IDs:
 * LCModelFingerprint
 * LCFingerprintLibrary
 * LCFingerprintIdentify
+* LCFaceMatch
+* LCMOSSLoRAEditor
+* LCH3LoRAEditor
+* LCH3LoRABlocks
+* LCKrea2LoRABlocks
+* LCMOSSLoRABlockScan
+* LCMOSSLoRAMerge
+* LCMOSSBlockMergeAdvanced
+* LCLoRABake
 
 Comfy Registry discovers nodes from NODE_CLASS_MAPPINGS at publish time.

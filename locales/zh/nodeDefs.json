@@ -246,6 +246,14 @@
       },
       "metadata": {
         "tooltip": "keep all = 此次保存通常写入的全部内容（开启 embed_workflow 时包含你的整个节点图）。necessary only = 仅保留加载所需的内容（如有量化设置）加上架构和触发词：不含工作流、训练细节、标题或编辑备注。分享文件前请使用。"
+      },
+      "keep": {
+        "tooltip": "按需分配 rank：每层取能保持这一接近度的最小 rank（0.95 = 误差 5 % 以内），简单的层缩小，复杂的层保留更多。0 = 关闭。同时设了 rank 时，rank 是每层的上限。报告会显示每层损失了多少。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "保存的内容：rank、每层因削减 rank 损失了多少、文件大小。"
       }
     }
   },
@@ -404,6 +412,18 @@
       },
       "lora_d": {
         "tooltip": "可选的第四个 LoRA，在每个 block 都使用 strength_d（不走曲线）。"
+      },
+      "strength_a": {
+        "tooltip": "合并前 A 的强度，与 LoRA 加载器一样。先作用于每个块，再由条形分配。"
+      },
+      "strength_b": {
+        "tooltip": "合并前 B 的强度，与 LoRA 加载器一样。先作用于每个块，再由条形分配。"
+      },
+      "strength_c": {
+        "tooltip": "lora_c 的强度，每个块都相同。"
+      },
+      "strength_d": {
+        "tooltip": "lora_d 的强度，每个块都相同。"
       }
     },
     "outputs": {
@@ -450,6 +470,18 @@
       },
       "lora_d": {
         "tooltip": "可选的第四个 LoRA，在每个 block 都使用 strength_d（不走曲线）。"
+      },
+      "strength_a": {
+        "tooltip": "合并前 A 的强度，与 LoRA 加载器一样。先作用于每个块，再由条形分配。"
+      },
+      "strength_b": {
+        "tooltip": "合并前 B 的强度，与 LoRA 加载器一样。先作用于每个块，再由条形分配。"
+      },
+      "strength_c": {
+        "tooltip": "lora_c 的强度，每个块都相同。"
+      },
+      "strength_d": {
+        "tooltip": "lora_d 的强度，每个块都相同。"
       }
     },
     "outputs": {
@@ -893,6 +925,197 @@
       },
       "1": {
         "tooltip": "编辑后的 LoRA，供 LC LoRA Save 使用。"
+      }
+    }
+  },
+  "LCMOSSLoRAEditor": {
+    "display_name": "LC MOSS LoRA Editor",
+    "description": "加载 MOSS Image LoRA，可按层、按注意力 / MLP 以及尖峰进行编辑，应用到模型，并输出编辑后的 LoRA 给 LC LoRA Save。热图显示每层编辑前后的强度。",
+    "inputs": {
+      "model": {
+        "tooltip": "MOSS Image 模型。编辑后的 LoRA 会应用到它上面，与 LoRA 加载器一样。"
+      },
+      "lora_name": {
+        "tooltip": "要编辑的 LoRA，来自 models/loras。"
+      },
+      "strength": {
+        "tooltip": "LoRA 整体强度，与 LoRA loader 相同。会烘焙进保存的 LoRA。"
+      },
+      "preset": {
+        "tooltip": "Full = LoRA 原样。每个层组预设把那些层降到 0.3。用固定 seed 的一批图逐个试，保留能放开脸部的那个。拖动图表会切换到 Custom。"
+      },
+      "blocks": {
+        "tooltip": "42 个层的倍数，0 到 2（1 = 不变）。在节点上拖动条形。"
+      },
+      "attention": {
+        "tooltip": "每层中注意力层（qkv、o）的倍数。"
+      },
+      "mlp": {
+        "tooltip": "每层中前馈层（up-gate、down）的倍数。"
+      },
+      "outside_blocks": {
+        "tooltip": "42 层之外的层（文本嵌入、timestep、最终层）的倍数，前提是 LoRA 含有它们。热图备注会说明有多少。"
+      },
+      "spike_soften": {
+        "tooltip": "layers = 把比其他块中同一层强得多的层拉低到上限。directions = 在每一层内，压平占主导的一两个方向（仅限普通的 lora_A / lora_B 文件）。both = 两者都做。"
+      },
+      "spike_limit": {
+        "tooltip": "尖峰要多强才会被软化。layers：该层在 28 个 block 上中位数的倍数。directions：该层第二强方向的倍数（表现正常的 LoRA 大约在 2）。越低 = 软化越多。"
+      },
+      "blocks_in": {
+        "tooltip": "来自其他节点的 42 层曲线，例如 LC MOSS LoRA Block Scan 的 blocks 输出。接入后会取代预设和条形。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "已应用编辑后 LoRA 的模型。"
+      },
+      "1": {
+        "tooltip": "编辑后的 LoRA，供 LC LoRA Save 使用。"
+      }
+    }
+  },
+  "LCH3LoRAEditor": {
+    "display_name": "LC H3 LoRA Editor",
+    "description": "加载 MiniMax H3 或 H3 Image LoRA，可按块、按注意力 / MLP 以及尖峰进行编辑，应用到模型，并输出编辑后的 LoRA 给 LC LoRA Save。热图显示每层编辑前后的强度。",
+    "inputs": {
+      "model": {
+        "tooltip": "MiniMax H3 或 H3 Image 模型。编辑后的 LoRA 会应用到它上面，就像 LoRA loader 一样。"
+      },
+      "lora_name": {
+        "tooltip": "要编辑的 LoRA，来自 models/loras。"
+      },
+      "strength": {
+        "tooltip": "LoRA 整体强度，与 LoRA loader 相同。会烘焙进保存的 LoRA。"
+      },
+      "preset": {
+        "tooltip": "Full = LoRA 原样。每个组预设把那些块降到 0.3。用固定 seed 逐个试，保留有效的那个。拖动图表会切换到 Custom。"
+      },
+      "blocks": {
+        "tooltip": "50 个块的倍数，0 到 2（1 = 不变）。在节点上拖动条形。"
+      },
+      "attention": {
+        "tooltip": "每个块中注意力层（qkv、out、gate）的倍数。"
+      },
+      "mlp": {
+        "tooltip": "每个块中 MLP 层（fc1、fc2）的倍数。"
+      },
+      "outside_blocks": {
+        "tooltip": "50 个块之外的层（token refiner、输入投影、最终层）的倍数，前提是 LoRA 含有它们。"
+      },
+      "spike_soften": {
+        "tooltip": "layers = 把比其他块中同一层强得多的层拉低到上限。directions = 在每一层内，压平占主导的一两个方向（仅限普通的 lora_A / lora_B 文件）。both = 两者都做。"
+      },
+      "spike_limit": {
+        "tooltip": "尖峰要多强才会被软化。layers：该层在 28 个 block 上中位数的倍数。directions：该层第二强方向的倍数（表现正常的 LoRA 大约在 2）。越低 = 软化越多。"
+      },
+      "blocks_in": {
+        "tooltip": "来自其他节点的 50 块曲线。接入后会取代预设和条形。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "已应用编辑后 LoRA 的模型。"
+      },
+      "1": {
+        "tooltip": "编辑后的 LoRA，供 LC LoRA Save 使用。"
+      }
+    }
+  },
+  "LCMOSSLoRABlockScan": {
+    "display_name": "LC MOSS LoRA Block Scan",
+    "description": "用固定 seed 的一批图渲染：不加 LoRA、加 LoRA、以及逐组关闭各层组，然后针对基础模型和完整 LoRA 给脸部锁定（同一张脸）和变化打分。找出在 LC MOSS LoRA Editor 中该调低的层。",
+    "inputs": {
+      "model": {
+        "tooltip": "MOSS Image 模型，不带 LoRA。"
+      },
+      "positive": {
+        "tooltip": "一个既显示人脸（用于 face lock）又包含场景（用于整图变化）的提示词。"
+      },
+      "lora_name": {
+        "tooltip": "要扫描的 LoRA,来自 models/loras。"
+      },
+      "groups": {
+        "tooltip": "逐个关闭的层组（共 42 层），用逗号分隔。outside = 文本嵌入、timestep 和最终层，前提是 LoRA 含有它们。每组多渲染一行。"
+      },
+      "off_value": {
+        "tooltip": "被测试的组 'off' 的含义。0 = 完全关闭。"
+      },
+      "images": {
+        "tooltip": "每行的 seed 数（一个批次）。8 能得到稳定的同脸得分；更少更快但噪声更大。"
+      },
+      "negative": {
+        "tooltip": "可选，但 MOSS 在 cfg 大于 1 时需要真正的负面提示词。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "每组渲染一行:无 LoRA、完整 LoRA,然后逐个关闭每个 group。"
+      },
+      "1": {
+        "tooltip": "每行的分数及其含义。"
+      },
+      "2": {
+        "tooltip": "建议的 42 层曲线。接到 LC MOSS LoRA Editor 的 blocks_in。"
+      }
+    }
+  },
+  "LCMOSSLoRAMerge": {
+    "display_name": "LC MOSS LoRA Merge",
+    "description": "用逐层 A / B 曲线（sum、TIES 或 balanced）合并两到四个 MOSS Image LoRA，把结果应用到模型，并输出给 LC LoRA Save。热图显示 A 和 B 的占比、合并结果，以及 A 与 B 一致或冲突的地方。",
+    "inputs": {
+      "model": {
+        "tooltip": "MOSS Image 模型。合并后的 LoRA 会应用到它上面，与 LoRA 加载器一样。"
+      },
+      "lora_a": {
+        "tooltip": "LoRA A,来自 models/loras。"
+      },
+      "lora_b": {
+        "tooltip": "LoRA B，来自 models/loras。"
+      },
+      "strength_a": {
+        "tooltip": "合并前 A 的强度，与 LoRA 加载器一样。先作用于每个块，再由条形分配。"
+      },
+      "strength_b": {
+        "tooltip": "合并前 B 的强度，与 LoRA 加载器一样。先作用于每个块，再由条形分配。"
+      },
+      "mix": {
+        "tooltip": "整个合并只用一个滑块，就像普通的模型合并：0 = 仅 LoRA A，1 = 仅 LoRA B。在 0.5 时各柱按设定值应用；趋向 0 时 B 处处淡出，趋向 1 时 A 淡出。"
+      },
+      "method": {
+        "tooltip": "sum = LoRA 精确相加（快）。ties = 保留每个 LoRA 最强的改动，丢弃互相冲突的部分：适用于冲突的 LoRA，例如两种风格或两个角色。较慢（对每个完整层都处理）。 balanced = 先把每个 LoRA 调到同样的强度，响的不会盖过弱的，合并结果和一个 LoRA 一样强，而不是叠加（快）。"
+      },
+      "preset": {
+        "tooltip": "每层：0 = 只用 A，0.5 = 两者全强度，1 = 只用 B。拖动图表会切换到 Custom。"
+      },
+      "blocks": {
+        "tooltip": "42 个层的数值，0（A）到 1（B）。在节点上拖动条形。"
+      },
+      "ties_density": {
+        "tooltip": "仅限 ties：每个 LoRA 保留的变化占比（最强的部分）。越低 = 只有最重要的变化保留下来。"
+      },
+      "blocks_in": {
+        "tooltip": "来自其他节点的 42 层曲线。接入后会取代预设和条形。"
+      },
+      "lora_c": {
+        "tooltip": "可选的第三个 LoRA,在每个 block 中都使用 strength_c(不走曲线)。"
+      },
+      "strength_c": {
+        "tooltip": "lora_c 的强度，每个块都相同。"
+      },
+      "lora_d": {
+        "tooltip": "可选的第四个 LoRA，在每个 block 都使用 strength_d（不走曲线）。"
+      },
+      "strength_d": {
+        "tooltip": "lora_d 的强度，每个块都相同。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "已应用合并 LoRA 的模型。"
+      },
+      "1": {
+        "tooltip": "合并后的 LoRA，供 LC LoRA Save 使用。"
       }
     }
   }

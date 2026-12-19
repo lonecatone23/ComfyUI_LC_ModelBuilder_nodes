@@ -246,6 +246,14 @@
       },
       "metadata": {
         "tooltip": "keep all = この保存が通常書き込むすべて（embed_workflow がオンなら、ノードグラフ全体を含む）。necessary only = 読み込みに必要なもの（あれば量子化設定）に加え、アーキテクチャとトリガーワードのみ：ワークフロー、学習の詳細、タイトル、編集メモは含まれません。ファイルを共有する前に使ってください。"
+      },
+      "keep": {
+        "tooltip": "必要に応じた rank。各層が、実際の変化にこの近さを保てる最小の rank になります（0.95 = 5 % 以内）。単純な層は小さくなり、複雑な層は多く残ります。0 = オフ。rank も設定すると、それが各層の上限です。レポートに各層の損失が出ます。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "保存した内容: rank、rank 削減で各層が失った量、ファイルサイズ。"
       }
     }
   },
@@ -404,6 +412,18 @@
       },
       "lora_d": {
         "tooltip": "任意の4つ目の LoRA。すべてのブロックで strength_d を適用 (カーブには乗りません)。"
+      },
+      "strength_a": {
+        "tooltip": "マージ前の A の強さ。LoRA ローダーと同じです。全ブロックにかかり、その後バーで配分します。"
+      },
+      "strength_b": {
+        "tooltip": "マージ前の B の強さ。LoRA ローダーと同じです。全ブロックにかかり、その後バーで配分します。"
+      },
+      "strength_c": {
+        "tooltip": "lora_c の強さ。全ブロックで同じです。"
+      },
+      "strength_d": {
+        "tooltip": "lora_d の強さ。全ブロックで同じです。"
       }
     },
     "outputs": {
@@ -450,6 +470,18 @@
       },
       "lora_d": {
         "tooltip": "任意の4つ目の LoRA。すべてのブロックで strength_d を適用 (カーブには乗りません)。"
+      },
+      "strength_a": {
+        "tooltip": "マージ前の A の強さ。LoRA ローダーと同じです。全ブロックにかかり、その後バーで配分します。"
+      },
+      "strength_b": {
+        "tooltip": "マージ前の B の強さ。LoRA ローダーと同じです。全ブロックにかかり、その後バーで配分します。"
+      },
+      "strength_c": {
+        "tooltip": "lora_c の強さ。全ブロックで同じです。"
+      },
+      "strength_d": {
+        "tooltip": "lora_d の強さ。全ブロックで同じです。"
       }
     },
     "outputs": {
@@ -893,6 +925,197 @@
       },
       "1": {
         "tooltip": "編集した LoRA(LC LoRA Save 用)。"
+      }
+    }
+  },
+  "LCMOSSLoRAEditor": {
+    "display_name": "LC MOSS LoRA Editor",
+    "description": "MOSS Image の LoRA を読み込み、層ごと、attention / MLP、スパイクを編集してモデルに適用し、編集した LoRA を LC LoRA Save 用に出力します。ヒートマップに各層の編集前後の強さが出ます。",
+    "inputs": {
+      "model": {
+        "tooltip": "MOSS Image モデル。LoRA ローダーと同じように、編集した LoRA が適用されます。"
+      },
+      "lora_name": {
+        "tooltip": "編集する LoRA（models/loras から）。"
+      },
+      "strength": {
+        "tooltip": "LoRA 全体の strength。LoRA ローダーと同じです。保存される LoRA に焼き込まれます。"
+      },
+      "preset": {
+        "tooltip": "Full = LoRA そのまま。各層グループのプリセットは、その層を 0.3 に下げます。固定 seed のバッチで 1 つずつ試し、顔が自由になるものを選びます。グラフをドラッグすると Custom になります。"
+      },
+      "blocks": {
+        "tooltip": "42 層の倍率、0 ～ 2（1 = 変更なし）。ノード上のバーをドラッグします。"
+      },
+      "attention": {
+        "tooltip": "各層の attention 層（qkv、o）の倍率。"
+      },
+      "mlp": {
+        "tooltip": "各層のフィードフォワード層（up-gate、down）の倍率。"
+      },
+      "outside_blocks": {
+        "tooltip": "42 層の外の層（テキスト埋め込み、timestep、最終層）の倍率。LoRA に含まれる場合のみ。数はヒートマップの注記に出ます。"
+      },
+      "spike_soften": {
+        "tooltip": "layers = 他のブロックの同じレイヤーよりはるかに強いレイヤーを、上限まで引き下げます。directions = 各レイヤー内で、支配的な1～2方向を平坦化します（通常の lora_A / lora_B ファイルのみ）。both = 両方。"
+      },
+      "spike_limit": {
+        "tooltip": "スパイクを和らげる前に、どこまでの強さを許容するかです。layers:28ブロック全体でのそのレイヤーの中央値の何倍か。directions:そのレイヤーで2番目に強い方向の何倍か(整った LoRA は約2です)。低いほど、より強く和らげます。"
+      },
+      "blocks_in": {
+        "tooltip": "別のノードからの 42 層のカーブ。LC MOSS LoRA Block Scan の blocks 出力など。つなぐとプリセットとバーの代わりになります。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "編集した LoRA を適用したモデルです。"
+      },
+      "1": {
+        "tooltip": "編集済みの LoRA。LC LoRA Save 用。"
+      }
+    }
+  },
+  "LCH3LoRAEditor": {
+    "display_name": "LC H3 LoRA Editor",
+    "description": "MiniMax H3 または H3 Image の LoRA を読み込み、ブロックごと、attention / MLP、スパイクを編集してモデルに適用し、編集した LoRA を LC LoRA Save 用に出力します。ヒートマップに各層の編集前後の強さが出ます。",
+    "inputs": {
+      "model": {
+        "tooltip": "MiniMax H3 または H3 Image のモデル。編集した LoRA を LoRA loader と同じように適用します。"
+      },
+      "lora_name": {
+        "tooltip": "編集する LoRA（models/loras から）。"
+      },
+      "strength": {
+        "tooltip": "LoRA 全体の strength。LoRA ローダーと同じです。保存される LoRA に焼き込まれます。"
+      },
+      "preset": {
+        "tooltip": "Full = LoRA そのまま。各グループのプリセットは、そのブロックを 0.3 に下げます。固定 seed で 1 つずつ試し、うまくいくものを選びます。グラフをドラッグすると Custom になります。"
+      },
+      "blocks": {
+        "tooltip": "50 ブロックの倍率、0 ～ 2（1 = 変更なし）。ノード上のバーをドラッグします。"
+      },
+      "attention": {
+        "tooltip": "各ブロックの attention 層（qkv、out、gate）の倍率。"
+      },
+      "mlp": {
+        "tooltip": "各ブロックの MLP 層（fc1、fc2）の倍率。"
+      },
+      "outside_blocks": {
+        "tooltip": "50 ブロックの外の層（token refiner、入力プロジェクション、最終層）の倍率。LoRA に含まれる場合のみ。"
+      },
+      "spike_soften": {
+        "tooltip": "layers = 他のブロックの同じレイヤーよりはるかに強いレイヤーを、上限まで引き下げます。directions = 各レイヤー内で、支配的な1～2方向を平坦化します（通常の lora_A / lora_B ファイルのみ）。both = 両方。"
+      },
+      "spike_limit": {
+        "tooltip": "スパイクを和らげる前に、どこまでの強さを許容するかです。layers:28ブロック全体でのそのレイヤーの中央値の何倍か。directions:そのレイヤーで2番目に強い方向の何倍か(整った LoRA は約2です)。低いほど、より強く和らげます。"
+      },
+      "blocks_in": {
+        "tooltip": "別のノードからの 50 ブロックのカーブ。つなぐとプリセットとバーの代わりになります。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "編集した LoRA を適用したモデルです。"
+      },
+      "1": {
+        "tooltip": "編集済みの LoRA。LC LoRA Save 用。"
+      }
+    }
+  },
+  "LCMOSSLoRABlockScan": {
+    "display_name": "LC MOSS LoRA Block Scan",
+    "description": "固定 seed のバッチを、LoRA なし、LoRA あり、層グループを 1 つずつオフ、で生成し、顔の固定（同じ顔）と変化をベースモデルとフル LoRA に対して採点します。LC MOSS LoRA Editor で下げるべき層が見つかります。",
+    "inputs": {
+      "model": {
+        "tooltip": "MOSS Image モデル（LoRA なし）。"
+      },
+      "positive": {
+        "tooltip": "顔（顔固定用）とシーン（画像全体の変更用）を示すプロンプト。"
+      },
+      "lora_name": {
+        "tooltip": "スキャンする LoRA (models/loras から)。"
+      },
+      "groups": {
+        "tooltip": "1 つずつオフにする層グループ（全 42 層）。カンマ区切り。outside = テキスト埋め込み、timestep、最終層（LoRA に含まれる場合）。グループごとに生成が 1 行増えます。"
+      },
+      "off_value": {
+        "tooltip": "テスト対象のグループにとっての 'off' の意味です。0 = 完全にオフ。"
+      },
+      "images": {
+        "tooltip": "1行あたりの seed の数(1バッチ)。8 だと同一顔スコアが安定します。少ないほど速いですが、ばらつきが大きくなります。"
+      },
+      "negative": {
+        "tooltip": "任意ですが、cfg が 1 より大きい MOSS ではちゃんとしたネガティブが必要です。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "レンダリングセットごとに1行: LoRA なし、フル LoRA、次に各グループをオフにしたもの。"
+      },
+      "1": {
+        "tooltip": "行ごとのスコアと、それが示唆する内容。"
+      },
+      "2": {
+        "tooltip": "おすすめの 42 層カーブ。LC MOSS LoRA Editor の blocks_in につなぎます。"
+      }
+    }
+  },
+  "LCMOSSLoRAMerge": {
+    "display_name": "LC MOSS LoRA Merge",
+    "description": "2 ～ 4 個の MOSS Image LoRA を層ごとの A / B カーブ（sum、TIES、balanced）でマージし、モデルに適用して LC LoRA Save 用に出力します。ヒートマップに A と B の割合、マージ結果、A と B が一致・衝突する場所が出ます。",
+    "inputs": {
+      "model": {
+        "tooltip": "MOSS Image モデル。LoRA ローダーと同じように、マージした LoRA が適用されます。"
+      },
+      "lora_a": {
+        "tooltip": "LoRA A (models/loras から)。"
+      },
+      "lora_b": {
+        "tooltip": "LoRA B (models/loras から)。"
+      },
+      "strength_a": {
+        "tooltip": "マージ前の A の強さ。LoRA ローダーと同じです。全ブロックにかかり、その後バーで配分します。"
+      },
+      "strength_b": {
+        "tooltip": "マージ前の B の強さ。LoRA ローダーと同じです。全ブロックにかかり、その後バーで配分します。"
+      },
+      "mix": {
+        "tooltip": "通常のモデルマージのような、マージ全体用のスライダー1つ：0 = LoRA A のみ、1 = LoRA B のみ。0.5 ではバーが設定どおりに適用され、0 に向かうと B がどこでも薄れ、1 に向かうと A が薄れます。"
+      },
+      "method": {
+        "tooltip": "sum = LoRA をそのまま正確に加算します (高速)。ties = 各 LoRA の最も強い変化を残し、互いに打ち消し合うものを落とします。例えば2つのスタイルや2人のキャラクターのように衝突する LoRA 向けです。遅くなります (すべてのレイヤーに作用)。 balanced = 先に各 LoRA を同じ強さにそろえるので、強い LoRA が弱い LoRA をかき消さず、マージ結果は重ねがけではなく LoRA 1 つ分の強さになります (高速)。"
+      },
+      "preset": {
+        "tooltip": "層ごと: 0 = A のみ、0.5 = 両方フル、1 = B のみ。グラフをドラッグすると Custom になります。"
+      },
+      "blocks": {
+        "tooltip": "42 層の値、0（A）～ 1（B）。ノード上のバーをドラッグします。"
+      },
+      "ties_density": {
+        "tooltip": "ties のみ:各 LoRA の変化のうち残す割合(強いもの)です。低いほど、最も重要な変化だけが残ります。"
+      },
+      "blocks_in": {
+        "tooltip": "別のノードからの 42 層のカーブ。つなぐとプリセットとバーの代わりになります。"
+      },
+      "lora_c": {
+        "tooltip": "任意の3つ目の LoRA。すべてのブロックで strength_c を適用 (カーブには乗りません)。"
+      },
+      "strength_c": {
+        "tooltip": "lora_c の強さ。全ブロックで同じです。"
+      },
+      "lora_d": {
+        "tooltip": "任意の4つ目の LoRA。すべてのブロックで strength_d を適用 (カーブには乗りません)。"
+      },
+      "strength_d": {
+        "tooltip": "lora_d の強さ。全ブロックで同じです。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "マージした LoRA を適用したモデルです。"
+      },
+      "1": {
+        "tooltip": "マージ済みの LoRA。LC LoRA Save 用。"
       }
     }
   }

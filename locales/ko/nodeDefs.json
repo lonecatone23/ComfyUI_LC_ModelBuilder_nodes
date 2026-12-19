@@ -246,6 +246,14 @@
       },
       "metadata": {
         "tooltip": "keep all = 이 저장이 평소 기록하는 모든 것(embed_workflow가 켜져 있으면 노드 그래프 전체 포함). necessary only = 로딩에 필요한 것(있다면 양자화 설정)과 아키텍처, 트리거 단어만: 워크플로, 학습 정보, 제목, 편집 메모는 없음. 파일을 공유하기 전에 사용하세요."
+      },
+      "keep": {
+        "tooltip": "필요에 따른 rank: 각 레이어가 실제 변화에 이만큼 가깝게 유지되는 가장 작은 rank를 갖습니다(0.95 = 5 % 이내). 단순한 레이어는 줄고 복잡한 레이어는 더 유지됩니다. 0 = 끔. rank도 설정하면 그것이 레이어당 최대값입니다. 보고서에 각 레이어의 손실이 나옵니다."
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "저장된 내용: rank, rank 축소로 각 레이어가 잃은 양, 파일 크기."
       }
     }
   },
@@ -404,6 +412,18 @@
       },
       "lora_d": {
         "tooltip": "선택적 네 번째 LoRA로, 모든 블록에 strength_d로 적용됩니다(커브와 무관)."
+      },
+      "strength_a": {
+        "tooltip": "병합 전 A의 강도. LoRA 로더와 같습니다. 모든 블록에 적용된 뒤 막대로 나눕니다."
+      },
+      "strength_b": {
+        "tooltip": "병합 전 B의 강도. LoRA 로더와 같습니다. 모든 블록에 적용된 뒤 막대로 나눕니다."
+      },
+      "strength_c": {
+        "tooltip": "lora_c의 강도. 모든 블록에서 같습니다."
+      },
+      "strength_d": {
+        "tooltip": "lora_d의 강도. 모든 블록에서 같습니다."
       }
     },
     "outputs": {
@@ -450,6 +470,18 @@
       },
       "lora_d": {
         "tooltip": "선택적 네 번째 LoRA로, 모든 블록에 strength_d로 적용됩니다(커브와 무관)."
+      },
+      "strength_a": {
+        "tooltip": "병합 전 A의 강도. LoRA 로더와 같습니다. 모든 블록에 적용된 뒤 막대로 나눕니다."
+      },
+      "strength_b": {
+        "tooltip": "병합 전 B의 강도. LoRA 로더와 같습니다. 모든 블록에 적용된 뒤 막대로 나눕니다."
+      },
+      "strength_c": {
+        "tooltip": "lora_c의 강도. 모든 블록에서 같습니다."
+      },
+      "strength_d": {
+        "tooltip": "lora_d의 강도. 모든 블록에서 같습니다."
       }
     },
     "outputs": {
@@ -893,6 +925,197 @@
       },
       "1": {
         "tooltip": "편집된 LoRA, LC LoRA Save용."
+      }
+    }
+  },
+  "LCMOSSLoRAEditor": {
+    "display_name": "LC MOSS LoRA Editor",
+    "description": "MOSS Image LoRA를 불러와 레이어별, attention / MLP, 스파이크를 편집해 모델에 적용하고, 편집한 LoRA를 LC LoRA Save용으로 출력합니다. 히트맵에 각 레이어의 편집 전후 세기가 표시됩니다.",
+    "inputs": {
+      "model": {
+        "tooltip": "MOSS Image 모델. LoRA 로더처럼 편집한 LoRA가 적용됩니다."
+      },
+      "lora_name": {
+        "tooltip": "편집할 LoRA, models/loras에서."
+      },
+      "strength": {
+        "tooltip": "LoRA 전체 강도로, LoRA 로더와 같습니다. 저장되는 LoRA에 반영됩니다."
+      },
+      "preset": {
+        "tooltip": "Full = LoRA 그대로. 각 레이어 그룹 프리셋은 해당 레이어를 0.3으로 낮춥니다. 고정 seed 배치로 하나씩 시험해 얼굴을 풀어 주는 것을 고르세요. 그래프를 드래그하면 Custom으로 바뀝니다."
+      },
+      "blocks": {
+        "tooltip": "42개 레이어 배율, 0~2(1 = 변화 없음). 노드의 막대를 드래그하세요."
+      },
+      "attention": {
+        "tooltip": "모든 레이어의 attention 레이어(qkv, o) 배율."
+      },
+      "mlp": {
+        "tooltip": "모든 레이어의 피드포워드 레이어(up-gate, down) 배율."
+      },
+      "outside_blocks": {
+        "tooltip": "42개 레이어 밖의 레이어(텍스트 임베더, timestep, 최종 레이어) 배율. LoRA에 있을 때만 적용됩니다. 개수는 히트맵 메모에 나옵니다."
+      },
+      "spike_soften": {
+        "tooltip": "layers = 다른 블록의 같은 레이어보다 훨씬 강한 레이어를 한계까지 낮춥니다. directions = 각 레이어 안에서 지배적인 한두 방향을 평탄화합니다(일반 lora_A / lora_B 파일만). both = 둘 다."
+      },
+      "spike_limit": {
+        "tooltip": "스파이크가 어느 정도 강해야 완화되는지. layers: 28개 블록에 걸친 해당 레이어 중앙값의 배수. directions: 해당 레이어에서 두 번째로 강한 방향의 배수(잘 동작하는 LoRA는 약 2). 낮을수록 더 많이 완화됩니다."
+      },
+      "blocks_in": {
+        "tooltip": "다른 노드의 42레이어 곡선. 예: LC MOSS LoRA Block Scan의 blocks 출력. 연결하면 프리셋과 막대를 대신합니다."
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "편집된 LoRA가 적용된 모델."
+      },
+      "1": {
+        "tooltip": "편집된 LoRA로, LC LoRA Save용."
+      }
+    }
+  },
+  "LCH3LoRAEditor": {
+    "display_name": "LC H3 LoRA Editor",
+    "description": "MiniMax H3 또는 H3 Image LoRA를 불러와 블록별, attention / MLP, 스파이크를 편집해 모델에 적용하고, 편집한 LoRA를 LC LoRA Save용으로 출력합니다. 히트맵에 각 레이어의 편집 전후 세기가 표시됩니다.",
+    "inputs": {
+      "model": {
+        "tooltip": "MiniMax H3 또는 H3 Image 모델. 편집된 LoRA를 LoRA loader처럼 적용합니다."
+      },
+      "lora_name": {
+        "tooltip": "편집할 LoRA, models/loras에서."
+      },
+      "strength": {
+        "tooltip": "LoRA 전체 강도로, LoRA 로더와 같습니다. 저장되는 LoRA에 반영됩니다."
+      },
+      "preset": {
+        "tooltip": "Full = LoRA 그대로. 각 그룹 프리셋은 해당 블록을 0.3으로 낮춥니다. 고정 seed로 하나씩 시험해 효과가 있는 것을 고르세요. 그래프를 드래그하면 Custom으로 바뀝니다."
+      },
+      "blocks": {
+        "tooltip": "50개 블록 배율, 0~2(1 = 변화 없음). 노드의 막대를 드래그하세요."
+      },
+      "attention": {
+        "tooltip": "모든 블록의 attention 레이어(qkv, out, gate) 배율."
+      },
+      "mlp": {
+        "tooltip": "모든 블록의 MLP 레이어(fc1, fc2) 배율."
+      },
+      "outside_blocks": {
+        "tooltip": "50개 블록 밖의 레이어(token refiner, 입력 프로젝션, 최종 레이어) 배율. LoRA에 있을 때만 적용됩니다."
+      },
+      "spike_soften": {
+        "tooltip": "layers = 다른 블록의 같은 레이어보다 훨씬 강한 레이어를 한계까지 낮춥니다. directions = 각 레이어 안에서 지배적인 한두 방향을 평탄화합니다(일반 lora_A / lora_B 파일만). both = 둘 다."
+      },
+      "spike_limit": {
+        "tooltip": "스파이크가 어느 정도 강해야 완화되는지. layers: 28개 블록에 걸친 해당 레이어 중앙값의 배수. directions: 해당 레이어에서 두 번째로 강한 방향의 배수(잘 동작하는 LoRA는 약 2). 낮을수록 더 많이 완화됩니다."
+      },
+      "blocks_in": {
+        "tooltip": "다른 노드의 50블록 곡선. 연결하면 프리셋과 막대를 대신합니다."
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "편집된 LoRA가 적용된 모델."
+      },
+      "1": {
+        "tooltip": "편집된 LoRA로, LC LoRA Save용."
+      }
+    }
+  },
+  "LCMOSSLoRABlockScan": {
+    "display_name": "LC MOSS LoRA Block Scan",
+    "description": "고정 seed 배치를 LoRA 없이, LoRA와 함께, 레이어 그룹을 하나씩 끄고 렌더한 뒤, 얼굴 고정(같은 얼굴)과 변화를 기본 모델 및 전체 LoRA와 비교해 점수를 매깁니다. LC MOSS LoRA Editor에서 낮출 레이어를 찾아 줍니다.",
+    "inputs": {
+      "model": {
+        "tooltip": "MOSS Image 모델(LoRA 없이)."
+      },
+      "positive": {
+        "tooltip": "얼굴(face lock용)과 장면(전체 이미지 변경용)을 모두 보여 주는 프롬프트입니다."
+      },
+      "lora_name": {
+        "tooltip": "models/loras에서 스캔할 LoRA."
+      },
+      "groups": {
+        "tooltip": "하나씩 끌 레이어 그룹(42개 중), 쉼표로 구분. outside = 텍스트 임베더, timestep, 최종 레이어(LoRA에 있을 때). 그룹마다 렌더가 한 줄 늘어납니다."
+      },
+      "off_value": {
+        "tooltip": "테스트 중인 그룹에서 'off'의 의미. 0 = 완전히 끔."
+      },
+      "images": {
+        "tooltip": "행당 seed 수(배치 하나). 8이면 같은 얼굴 점수가 안정적입니다. 적으면 빠르지만 노이즈가 늘어납니다."
+      },
+      "negative": {
+        "tooltip": "선택이지만, cfg가 1보다 크면 MOSS에는 제대로 된 네거티브가 필요합니다."
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "렌더 세트당 한 행: LoRA 없음, 전체 LoRA, 그다음 각 그룹 off."
+      },
+      "1": {
+        "tooltip": "행별 점수와 그에 따른 제안."
+      },
+      "2": {
+        "tooltip": "추천 42레이어 곡선. LC MOSS LoRA Editor의 blocks_in에 연결하세요."
+      }
+    }
+  },
+  "LCMOSSLoRAMerge": {
+    "display_name": "LC MOSS LoRA Merge",
+    "description": "MOSS Image LoRA 2~4개를 레이어별 A / B 곡선(sum, TIES, balanced)으로 병합해 모델에 적용하고 LC LoRA Save용으로 출력합니다. 히트맵에 A와 B의 비중, 병합 결과, A와 B가 일치하거나 충돌하는 곳이 표시됩니다.",
+    "inputs": {
+      "model": {
+        "tooltip": "MOSS Image 모델. LoRA 로더처럼 병합한 LoRA가 적용됩니다."
+      },
+      "lora_a": {
+        "tooltip": "models/loras의 LoRA A."
+      },
+      "lora_b": {
+        "tooltip": "models/loras의 LoRA B."
+      },
+      "strength_a": {
+        "tooltip": "병합 전 A의 강도. LoRA 로더와 같습니다. 모든 블록에 적용된 뒤 막대로 나눕니다."
+      },
+      "strength_b": {
+        "tooltip": "병합 전 B의 강도. LoRA 로더와 같습니다. 모든 블록에 적용된 뒤 막대로 나눕니다."
+      },
+      "mix": {
+        "tooltip": "일반 모델 병합처럼 병합 전체를 조절하는 슬라이더 하나: 0 = LoRA A만, 1 = LoRA B만. 0.5에서는 막대가 설정한 그대로 적용되고, 0 쪽으로 갈수록 B가 모든 곳에서 약해지며, 1 쪽으로 갈수록 A가 약해집니다."
+      },
+      "method": {
+        "tooltip": "sum = LoRA를 정확히 더합니다(빠름). ties = 각 LoRA의 가장 강한 변화는 유지하고 서로 충돌하는 변화는 버립니다. 스타일 두 개나 캐릭터 두 개처럼 충돌하는 LoRA용. 더 느립니다(모든 전체 레이어에서 작동). balanced = 먼저 각 LoRA를 같은 세기로 맞추므로 강한 LoRA가 약한 LoRA를 묻어 버리지 않고, 병합 결과는 겹쳐 쌓이지 않고 LoRA 하나만큼의 세기가 됩니다(빠름)."
+      },
+      "preset": {
+        "tooltip": "레이어별: 0 = A만, 0.5 = 둘 다 최대 강도, 1 = B만. 그래프를 드래그하면 Custom으로 바뀝니다."
+      },
+      "blocks": {
+        "tooltip": "42개 레이어 값, 0(A)~1(B). 노드의 막대를 드래그하세요."
+      },
+      "ties_density": {
+        "tooltip": "ties 전용: 각 LoRA 변화 중 유지되는 비율(가장 강한 것). 낮을수록 가장 중요한 변화만 남습니다."
+      },
+      "blocks_in": {
+        "tooltip": "다른 노드의 42레이어 곡선. 연결하면 프리셋과 막대를 대신합니다."
+      },
+      "lora_c": {
+        "tooltip": "선택적 세 번째 LoRA로, 모든 블록에 strength_c로 적용됩니다(커브와 무관)."
+      },
+      "strength_c": {
+        "tooltip": "lora_c의 강도. 모든 블록에서 같습니다."
+      },
+      "lora_d": {
+        "tooltip": "선택적 네 번째 LoRA로, 모든 블록에 strength_d로 적용됩니다(커브와 무관)."
+      },
+      "strength_d": {
+        "tooltip": "lora_d의 강도. 모든 블록에서 같습니다."
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "병합된 LoRA가 적용된 모델."
+      },
+      "1": {
+        "tooltip": "병합된 LoRA로, LC LoRA Save용."
       }
     }
   }

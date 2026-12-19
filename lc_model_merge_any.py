@@ -28,7 +28,18 @@ import comfy.utils
 _QUANT_CLASSES = ("QuantizedTensor", "GGMLTensor")
 _SKIP_SUFFIX = ("weight_scale", "weight_scale_2", "input_scale", "pre_quant_scale", "scale_weight",
                 "scale_input", "comfy_quant")
-_BLOCK = re.compile(r"\.blocks\.(\d+)\.")
+# the model's own numbered blocks: blocks.N (Krea 2, H3, Anima), layers.N (MOSS, Z-Image), double_blocks.N then
+# single_blocks.N (Flux), input / middle / output_blocks.N (SDXL). Blocks inside a side module are not counted.
+_BLOCK = re.compile(r"^diffusion_model\.([a-z_]*blocks?|layers)\.(\d+)\.")
+_GROUPS = ("input_blocks", "double_blocks", "joint_blocks", "blocks", "layers", "transformer_blocks", "middle_block",
+           "single_blocks", "single_transformer_blocks", "output_blocks")
+
+
+def _block_numbers(keys):
+    """{(group, index): number} over the whole model, in the order the blocks run."""
+    found = {(m.group(1), int(m.group(2))) for m in map(_BLOCK.match, keys) if m}
+    order = sorted(found, key=lambda g: (_GROUPS.index(g[0]) if g[0] in _GROUPS else len(_GROUPS), g))
+    return {g: n for n, g in enumerate(order)}
 
 
 def _is_quant(t) -> bool:
@@ -77,28 +88,40 @@ def _param(model, key):
         return None
 
 
-def _precision(model, keys) -> str:
+def _kind(t) -> str:
+    kind = next((c.__name__ for c in type(t).__mro__ if c.__name__ in _QUANT_CLASSES), None)
+    if kind == "GGMLTensor":
+        return "GGUF"
+    if kind == "QuantizedTensor":
+        layout = getattr(t, "layout_cls", None) or type(t)
+        return f"quantized ({getattr(layout, '__name__', str(layout)).strip('_').replace('Layout', '')})"
+    return str(t.dtype).replace("torch.", "")
+
+
+def _main_weight(model, keys):
+    """One weight stored the way most of the model is. Quantized models keep some layers in full precision, so the
+    first layer alone can give the wrong answer."""
+    size, sample = {}, {}
     for k in keys:
-        if ".blocks." in k and k.endswith(".weight"):
-            t = _param(model, k)
-            if t is None or getattr(t, "ndim", 0) != 2:
-                continue
-            kind = next((c.__name__ for c in type(t).__mro__ if c.__name__ in _QUANT_CLASSES), None)
-            if kind == "GGMLTensor":
-                return "GGUF"
-            if kind == "QuantizedTensor":
-                return f"quantized ({getattr(t, 'layout_cls', type(t)).__name__.strip('_').replace('Layout', '')})"
-            return str(t.dtype).replace("torch.", "")
-    return "unknown"
+        if not k.endswith(".weight"):
+            continue
+        t = _param(model, k)
+        if t is None or getattr(t, "ndim", 0) != 2:
+            continue
+        kind = _kind(t)
+        size[kind] = size.get(kind, 0) + t.numel()
+        sample.setdefault(kind, t)
+    return sample[max(size, key=size.get)] if size else None
+
+
+def _precision(model, keys) -> str:
+    t = _main_weight(model, keys)
+    return "unknown" if t is None else _kind(t)
 
 
 def _quantized(model, keys) -> bool:
-    for k in keys:
-        if ".blocks." in k and k.endswith(".weight"):
-            t = _param(model, k)
-            if t is not None and getattr(t, "ndim", 0) == 2:
-                return _is_quant(t)
-    return False
+    t = _main_weight(model, keys)
+    return t is not None and _is_quant(t)
 
 
 def _parse_blocks(text: str):
@@ -123,8 +146,9 @@ class LCModelMergeAny:
             "optional": {
                 "block_ratios": ("STRING", {"default": "", "multiline": False,
                                  "tooltip": "Optional per-block ratios for models with numbered blocks (Krea 2 has 28): "
-                                            "comma list, block 0 first, same scale as ratio. Layers outside the "
-                                            "blocks use ratio. Empty = ratio everywhere."}),
+                                            "comma list, block 0 first, same scale as ratio. Flux counts its double "
+                                            "blocks first, then the single ones. Layers outside the blocks, and blocks "
+                                            "past the end of the list, use ratio. Empty = ratio everywhere."}),
             },
         }
 
@@ -146,15 +170,21 @@ class LCModelMergeAny:
         swapped = q1 and not q2
         base, other, keys_base = (model2, model1, k2) if swapped else (model1, model2, k1)
         blocks = _parse_blocks(block_ratios)
+        numbers = _block_numbers(keys_base) if blocks else {}
+        if blocks and not numbers:
+            raise ValueError("LC Model Merge (any precision): this model has no numbered blocks, so block_ratios can't be "
+                             "used. Clear it to merge with ratio.")
 
         def share(key):  # how much of model2 this key gets
-            m = _BLOCK.search(key)
-            r = blocks[int(m.group(1))] if m and blocks and int(m.group(1)) < len(blocks) else ratio
+            m = _BLOCK.match(key) if blocks else None
+            n = numbers.get((m.group(1), int(m.group(2))), len(blocks)) if m else len(blocks)
+            r = blocks[n] if n < len(blocks) else ratio
             return 1.0 - r if swapped else r  # the patch source is "other": model1 when swapped
 
         device = mm.get_torch_device()
         groups: dict[float, dict] = {}
-        merged = skipped = 0
+        merged = skipped = baked = 0
+        other_patches = getattr(other, "patches", {}) or {}  # LoRAs and earlier merges on the patched-in model
         for key in keys_base:
             t_base, t_other = _param(base, key), _param(other, key)
             if t_base is None or t_other is None:
@@ -163,8 +193,12 @@ class LCModelMergeAny:
                 skipped += 1
                 continue
             w = _dequant(t_other, device) if _is_quant(t_other) else t_other
-            groups.setdefault(round(share(key), 6), {})[key] = (w,)
+            # with patches: the form core's own merge nodes use, applied when the weight is
+            extra = other_patches.get(key)
+            patch = [(w, lambda a, **_kw: a)] + list(extra) if extra else (w,)
+            groups.setdefault(round(share(key), 6), {})[key] = patch
             merged += 1
+            baked += bool(extra)
 
         if merged < 0.5 * max(1, sum(1 for k in keys_base if k.endswith(".weight"))):
             raise ValueError(f"LC Model Merge (any precision): only {merged} matching weights. "
@@ -181,8 +215,12 @@ class LCModelMergeAny:
                  f"merged {merged} weights" + (f", skipped {skipped} (shape mismatch)" if skipped else "")]
         if q1 and q2:
             lines.append("both models are quantized: the result is rounded back to model1's format")
+        if baked:
+            lines.append(f"LoRAs / patches on {'model1' if swapped else 'model2'}: included ({baked} weights)")
         if blocks:
-            lines.append(f"block ratios: {len(blocks)} values")
+            lines.append(f"block ratios: {len(blocks)} values for {len(numbers)} blocks"
+                         + (f", the other {len(numbers) - len(blocks)} use ratio" if len(blocks) < len(numbers) else "")
+                         + (f", {len(blocks) - len(numbers)} not used" if len(blocks) > len(numbers) else ""))
         report = "\n".join(lines)
         print("[LC Model Merge (any precision)] " + report.replace("\n", " | "))
         return (out, report)

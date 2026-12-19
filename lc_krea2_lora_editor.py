@@ -188,7 +188,7 @@ class LCKrea2LoRAEditor:
                                             "directions that dominate it (plain lora_A / lora_B files only). both = both."}),
                 "spike_limit": ("FLOAT", {"default": 2.0, "min": 1.0, "max": 10.0, "step": 0.1,
                                           "tooltip": "How strong a spike may be before it is softened. layers: times the median "
-                                                     "of that layer across the 28 blocks. directions: times the layer's second "
+                                                     "of that layer across all the blocks. directions: times the layer's second "
                                                      "strongest direction (well-behaved LoRAs sit around 2). Lower = more softening."}),
             },
             "optional": {

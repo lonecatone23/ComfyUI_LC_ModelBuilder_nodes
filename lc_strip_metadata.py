@@ -13,12 +13,11 @@ import struct
 
 import folder_paths
 
-from .lc_checkpoint_save import trim_metadata
+from .lc_checkpoint_save import needed_to_load, trim_metadata
 
 NODE_NAME = "LCStripMetadata"
 _FOLDERS = ("diffusion_models", "checkpoints", "loras", "vae", "text_encoders")
 _MAX_HEADER = 100 * 1024 * 1024
-_KEEP_ALWAYS = ("_quantization_metadata",)  # other tools' quant formats need it to load
 
 
 def _files():
@@ -51,7 +50,7 @@ def strip_file(src, dst, mode):
         if mode == "necessary only":
             new = trim_metadata(old, "necessary only")
         else:
-            new = {k: v for k, v in old.items() if k in _KEEP_ALWAYS}
+            new = {k: v for k, v in old.items() if needed_to_load(k)}
         if new:
             header = {"__metadata__": new, **header}
         raw = json.dumps(header, separators=(",", ":")).encode("utf-8")
@@ -72,8 +71,7 @@ class LCStripMetadata:
                 "mode": (["necessary only", "everything"], {
                     "default": "necessary only",
                     "tooltip": "necessary only = keep what loading needs plus the architecture and trigger words "
-                               "(same as the save nodes' switch). everything = an empty header (quant settings other "
-                               "tools need to load are still kept)."}),
+                               "(same as the save nodes' switch). everything = only what the model needs to load stays."}),
                 "save_as": (["new file (_clean)", "replace the original"], {
                     "default": "new file (_clean)",
                     "tooltip": "new file = writes name_clean.safetensors next to the original and leaves it alone. "

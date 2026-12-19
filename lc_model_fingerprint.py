@@ -27,7 +27,7 @@ import folder_paths
 from comfy.weight_adapter.base import WeightAdapterBase
 from comfy.weight_adapter.lora import LoRAAdapter
 
-from .lc_model_merge_any import _dequant, _is_quant, _param, _precision
+from .lc_model_merge_any import _dequant, _is_quant, _main_weight, _param, _precision
 
 _SKIP = re.compile(r"(scale_weight|scale_input|comfy_quant|weight_scale|input_scale|\.absmax|\.quant_map)$")
 _BLOCK = re.compile(r"((?:double_|single_|transformer_|input_|output_|middle_|joint_)?blocks|layers|down_blocks|up_blocks)\.(\d+)\.")
@@ -38,12 +38,7 @@ CLOSE = 0.97
 def _store(model, keys):
     """(how it is stored, the lowest similarity the SAME weights can show at that precision)."""
     kind = _precision(model, keys)
-    t = None
-    for k in keys:
-        if ".blocks." in k:
-            t = _param(model, k)
-            if t is not None and getattr(t, "ndim", 0) == 2:
-                break
+    t = _main_weight(model, keys)
     gguf = str(getattr(t, "tensor_type", "")).upper() if kind == "GGUF" else ""
     if gguf:
         kind = f"GGUF {gguf.split('.')[-1]}"
