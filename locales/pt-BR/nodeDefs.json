@@ -1,0 +1,1118 @@
+{
+  "LCKrea2BlockMergeAdvanced": {
+    "description": "Merge de checkpoints Krea2 com uma curva de ratio por bloco arrastável nos 28 blocos MMDiT uniformes, mais sliders individuais para as 10 regiões nomeadas (first/tmlp/txtmlp/tproj, txtfusion.* x5, last). Reaproveita o próprio mecanismo de patch ModelMergeBlocks do ComfyUI (get_key_patches + add_patches, correspondência pelo prefixo mais longo), sem matemática de tensores personalizada. Save grava web/krea2_block_presets/<name>.json (blocos + sliders nomeados juntos).",
+    "inputs": {
+      "model1": {
+        "tooltip": "Lado da proporção 0. Blocos/regiões em 0.0 vêm inteiros deste checkpoint."
+      },
+      "model2": {
+        "tooltip": "Lado da proporção 1. Blocos/regiões em 1.0 vêm inteiros deste checkpoint."
+      },
+      "preset": {
+        "tooltip": "9 presets incluídos (50_50, face_favor, detail_focus, style_favor, sine_wave, resonance_blocks, even_blend, core_focus, heavy_transplant_anchored) mais qualquer um que você salvar. Carregar um define tanto a curva de 28 blocos quanto os 10 sliders nomeados. Custom mantém o que estiver arrastado/digitado no momento."
+      },
+      "edit_mode": {
+        "tooltip": "smooth = arrasta um bloco e mistura os vizinhos. spike = move só um bloco."
+      },
+      "smooth_radius": {
+        "tooltip": "Janela de vizinhos (em blocos) para o modo smooth (0 = tipo pico)."
+      },
+      "blocks_curve": {
+        "tooltip": "Lista com 28 proporções separadas por vírgula (blocks.0. - blocks.27.). 0 = tudo model1, 1 = tudo model2. Vale esta quando o preset é Custom."
+      },
+      "first": {
+        "tooltip": "first. Os primeiros pesos de entrada/embedding, antes do bloco 0."
+      },
+      "tmlp": {
+        "tooltip": "tmlp. MLP do timestep embedding (conditioning do timestep)."
+      },
+      "txtmlp": {
+        "tooltip": "txtmlp. MLP do text embedding (conditioning de texto)."
+      },
+      "tproj": {
+        "tooltip": "tproj. Camada de projeção do timestep."
+      },
+      "txtfusion_layer0": {
+        "tooltip": "txtfusion.layerwise_blocks.0. Primeiro bloco de fusão texto/imagem."
+      },
+      "txtfusion_layer1": {
+        "tooltip": "txtfusion.layerwise_blocks.1. Segundo bloco de fusão texto/imagem."
+      },
+      "txtfusion_projector": {
+        "tooltip": "txtfusion.projector. Projeta as features de texto fundidas no fluxo principal."
+      },
+      "txtfusion_refiner0": {
+        "tooltip": "txtfusion.refiner_blocks.0. Primeiro bloco refinador de fusão."
+      },
+      "txtfusion_refiner1": {
+        "tooltip": "txtfusion.refiner_blocks.1. Segundo bloco refinador de fusão."
+      },
+      "last": {
+        "tooltip": "last. Camada final de saída, depois do bloco 27."
+      },
+      "save_name": {
+        "tooltip": "Nome do arquivo em web/krea2_block_presets/ (sem extensão)."
+      },
+      "save_curve": {
+        "tooltip": "Ao rodar, grava save_name.json em web/krea2_block_presets/."
+      }
+    }
+  },
+  "LCKrea2SemanticVectorTuner": {
+    "description": "Amplifica ou atenua regiões específicas dos pesos de um único checkpoint Krea2. Não é merge. Funciona em qualquer precisão e também escala as LoRAs ligadas antes dele. 3 sliders de zona cobrem os 28 blocos uniformes (com uma string opcional de substituição por bloco para controle mais fino); as 10 regiões nomeadas, arquiteturalmente distintas, ganham cada uma seu próprio slider.",
+    "inputs": {
+      "model": {
+        "tooltip": "Um checkpoint só para amplificar/atenuar por região. Isto não é merge: não há segundo modelo."
+      },
+      "mode": {
+        "tooltip": "Soft Value amortece os sliders para 0-2 ser seguro (valores acima de 1.0 ficam em torno de 1.0-1.13x). Real Value aplica cada slider como multiplicador literal."
+      },
+      "base_scale": {
+        "tooltip": "Multiplicador reserva para qualquer peso que não seja um dos 28 blocos ou das 10 regiões nomeadas."
+      },
+      "low_blocks": {
+        "tooltip": "Escala blocks.0. - blocks.8. (zona baixa)."
+      },
+      "mid_blocks": {
+        "tooltip": "Escala blocks.9. - blocks.17. (zona média)."
+      },
+      "high_blocks": {
+        "tooltip": "Escala blocks.18. - blocks.27. (zona alta)."
+      },
+      "blocks_override": {
+        "tooltip": "Lista opcional separada por vírgula de exatamente 28 multiplicadores, um por bloco. Substitui low_blocks/mid_blocks/high_blocks para os 28 blocos quando presente. As regiões nomeadas abaixo não são afetadas: sempre vêm dos próprios sliders."
+      },
+      "first": {
+        "tooltip": "first. Os primeiros pesos de entrada/embedding, antes do bloco 0."
+      },
+      "tmlp": {
+        "tooltip": "tmlp. MLP do timestep embedding (conditioning do timestep)."
+      },
+      "txtmlp": {
+        "tooltip": "txtmlp. MLP do text embedding (conditioning de texto)."
+      },
+      "tproj": {
+        "tooltip": "tproj. Camada de projeção do timestep."
+      },
+      "txtfusion_layer0": {
+        "tooltip": "txtfusion.layerwise_blocks.0. Primeiro bloco de fusão texto/imagem."
+      },
+      "txtfusion_layer1": {
+        "tooltip": "txtfusion.layerwise_blocks.1. Segundo bloco de fusão texto/imagem."
+      },
+      "txtfusion_projector": {
+        "tooltip": "txtfusion.projector. Projeta as features de texto fundidas no fluxo principal."
+      },
+      "txtfusion_refiner0": {
+        "tooltip": "txtfusion.refiner_blocks.0. Primeiro bloco refinador de fusão."
+      },
+      "txtfusion_refiner1": {
+        "tooltip": "txtfusion.refiner_blocks.1. Segundo bloco refinador de fusão."
+      },
+      "last": {
+        "tooltip": "last. Camada final de saída, depois do bloco 27."
+      }
+    }
+  },
+  "LCCheckpointSave": {
+    "description": "Salva um checkpoint tudo-em-um (model + clip + vae, todos obrigatórios). Reaproveita o próprio comfy.sd.save_checkpoint() do core do ComfyUI e a detecção de metadata modelspec -- mesmo formato de arquivo que o node Save Checkpoint do core produz. Adiciona um toggle enabled (pula o salvamento sem fazer bypass no node, já que um node de salvar não tem saídas para passar adiante) e um toggle embed_workflow por salvamento, independente da flag global de inicialização --disable-metadata. Para um arquivo só com o diffusion model, use o LC Diffusion Model Save.",
+    "inputs": {
+      "model": {
+        "tooltip": "Modelo de difusão a salvar."
+      },
+      "clip": {
+        "tooltip": "Obrigatório: um checkpoint é um arquivo tudo-em-um."
+      },
+      "vae": {
+        "tooltip": "Obrigatório: um checkpoint é um arquivo tudo-em-um."
+      },
+      "filename_prefix": {
+        "tooltip": "Subpasta/prefixo dentro do diretório de saída."
+      },
+      "enabled": {
+        "tooltip": "Off = pula o save inteiro (nenhum arquivo escrito), sem dar bypass físico no nó. Converta em entrada para controlar o save a partir de um switch em outro lugar do grafo."
+      },
+      "embed_workflow": {
+        "tooltip": "Inclui o prompt e o JSON do workflow nos metadados do arquivo salvo. Desligue antes de compartilhar/publicar um checkpoint se não quiser seu grafo de nós exato anexado."
+      },
+      "metadata": {
+        "tooltip": "keep all = tudo que este salvamento normalmente grava (com embed_workflow ligado, seu grafo de nodes inteiro). necessary only = só o que o carregamento precisa (configurações de quantização, se houver) mais a arquitetura e as trigger words: sem workflow, sem detalhes de treino, sem títulos ou notas de edição. Use antes de compartilhar um arquivo."
+      }
+    }
+  },
+  "LCDiffusionModelSave": {
+    "description": "Salva só o diffusion model -- sem clip, sem vae. Mesmo mecanismo e metadata do LC Checkpoint Save (comfy.sd.save_checkpoint(), a detecção modelspec do core), só que sem a metade text encoder / VAE de um arquivo tudo-em-um. Carrega de volta sem problema pelo node padrão Load Diffusion Model -- ele remove sozinho o prefixo model.diffusion_model. que este caminho de salvamento aplica. Mesmos toggles enabled e embed_workflow do LC Checkpoint Save.",
+    "inputs": {
+      "model": {
+        "tooltip": "Modelo de difusão a salvar. Sem clip/vae, só o modelo."
+      },
+      "filename_prefix": {
+        "tooltip": "Subpasta/prefixo dentro do diretório de saída."
+      },
+      "enabled": {
+        "tooltip": "Off = pula o save inteiro (nenhum arquivo escrito), sem dar bypass físico no nó. Converta em entrada para controlar o save a partir de um switch em outro lugar do grafo."
+      },
+      "embed_workflow": {
+        "tooltip": "Inclui o prompt e o JSON do workflow nos metadados do arquivo salvo. Desligue antes de compartilhar/publicar um checkpoint se não quiser seu grafo de nós exato anexado."
+      },
+      "metadata": {
+        "tooltip": "keep all = tudo que este salvamento normalmente grava (com embed_workflow ligado, seu grafo de nodes inteiro). necessary only = só o que o carregamento precisa (configurações de quantização, se houver) mais a arquitetura e as trigger words: sem workflow, sem detalhes de treino, sem títulos ou notas de edição. Use antes de compartilhar um arquivo."
+      }
+    }
+  },
+  "LCFaceVarietyScorer": {
+    "description": "Teste de mesmo rosto. Encontra o rosto principal em cada imagem, compara cada rosto com todos os outros usando ArcFace e tira a média. score 0.0 - 1.0, mais baixo = mais variedade. crowd_score compara os rostos dentro de cada imagem (fotos em grupo), -1 quando nenhuma imagem tem 2+ rostos. Usa o InsightFace buffalo_l (baixa sozinho uma vez, licença de pesquisa não comercial).",
+    "inputs": {
+      "images": {
+        "tooltip": "Um batch de gerações para testar. Mesmo prompt com seeds diferentes funciona melhor. 8 imagens ou mais."
+      },
+      "same_threshold": {
+        "tooltip": "Dois rostos com nota acima disto contam como 'pode ser a mesma pessoa' no same_pct."
+      },
+      "min_face_px": {
+        "tooltip": "Ignora rostos detectados mais estreitos que isto (pessoas no fundo, reflexos)."
+      },
+      "device": {
+        "tooltip": "cpu funciona em qualquer instalação e leva segundos para um teste normal. auto tenta CUDA primeiro e volta para CPU."
+      },
+      "face_model": {
+        "tooltip": "photo = ArcFace no rosto principal, para modelos realistas. anime = CCIP no rosto de anime principal de cada imagem, para modelos de anime e ilustração (Anima, Illustrious, Pony): modelos de rosto fotográfico erram em rostos de anime. Os modelos são baixados uma vez (cerca de 200 MB)."
+      }
+    }
+  },
+  "LCFaceMatch": {
+    "description": "Dá uma nota a cada imagem comparando com o seu rosto de referência (ArcFace, 0 - 1, mais alto = mais parecido com ela). A nota ('Face ✅ 0.62') liga na note do LC Preview Gate, então a pontuação aparece em cada miniatura e um ❌ ganha um ✕ vermelho no canto (provável descarte, você decide). Um perfil lateral completo não pode ser julgado pelo modelo de rosto: ele mostra ⚠️ profile, nunca ❌. Usa o InsightFace buffalo_l (baixa sozinho uma vez, licença de pesquisa não comercial).",
+    "inputs": {
+      "reference": {
+        "tooltip": "O rosto que as imagens devem manter: o headshot do seu personagem."
+      },
+      "images": {
+        "tooltip": "As imagens a avaliar: uma lista (execução de dataset) ou um batch."
+      },
+      "pass_at": {
+        "tooltip": "Igual ou acima = ✅ a mesma pessoa. Medido: um personagem num dataset inteiro pontua 0.42 - 0.85, expressões grandes e rostos pequenos na ponta de baixo."
+      },
+      "fail_below": {
+        "tooltip": "Abaixo = ❌ outra pessoa. Medido: estranhos de verdade nunca passaram de 0.16. No meio = ⚠️ dê uma olhada."
+      },
+      "min_face_px": {
+        "tooltip": "Ignora rostos mais estreitos que isso (pessoas ao fundo, reflexos)."
+      },
+      "device": {
+        "tooltip": "cpu leva cerca de um segundo por imagem. auto tenta CUDA primeiro."
+      }
+    }
+  },
+  "LCKrea2LoRAEditor": {
+    "description": "Carrega um LoRA do Krea 2 com edições por bloco, de attention / MLP e de picos, aplica ao modelo e entrega o LoRA editado para o LC LoRA Save. O mapa de calor mostra a força de cada camada antes (contorno) e depois (preenchimento) das edições.",
+    "inputs": {
+      "model": {
+        "tooltip": "Modelo Krea 2. A LoRA editada é aplicada nele, como um LoRA loader."
+      },
+      "lora_name": {
+        "tooltip": "LoRA a editar, de models/loras."
+      },
+      "strength": {
+        "tooltip": "Força geral da LoRA, igual a um LoRA loader. Gravada na LoRA salva."
+      },
+      "preset": {
+        "tooltip": "Full = a LoRA como ela é. Cada preset de grupo de blocos baixa esses blocos para 0.3. O face lock fica em blocos diferentes em cada LoRA (Lip Bite: blocos de rosto finais 16-21, Amateur V4: blocos de rosto 4-9), então teste cada um num batch com seed fixa e fique com o que libera o rosto. Tame whole image = blocos 4-15 em 0.7, que junto com as direções do spike_soften fez a Lip Bite parar de mudar a imagem inteira. Arrastar o gráfico troca para Custom."
+      },
+      "blocks": {
+        "tooltip": "28 multiplicadores de bloco, 0 a 2 (1 = sem mudança). Arraste as barras no nó."
+      },
+      "attention": {
+        "tooltip": "Multiplicador para as camadas de atenção (q, k, v, o, gate) de todo bloco."
+      },
+      "mlp": {
+        "tooltip": "Multiplicador para as camadas MLP (gate, up, down) de todo bloco. A maior parte do peso de uma LoRA de Krea 2 costuma ficar aqui."
+      },
+      "outside_blocks": {
+        "tooltip": "Multiplicador para camadas fora dos 28 blocos (text fusion, primeira, última), se a LoRA tiver alguma. A nota do heatmap diz quantas."
+      },
+      "spike_soften": {
+        "tooltip": "layers = puxa qualquer camada muito mais forte que a mesma camada em outros blocos até o limite. directions = dentro de cada camada, achata as uma ou duas direções que dominam (só arquivos lora_A / lora_B simples). both = os dois."
+      },
+      "spike_limit": {
+        "tooltip": "Quão forte um pico pode ser antes de ser suavizado. layers: vezes a mediana daquela camada em todos os blocos. directions: vezes a segunda direção mais forte da camada (LoRAs bem-comportados ficam em torno de 2). Menor = mais suavização."
+      },
+      "blocks_in": {
+        "tooltip": "Uma curva de 28 blocos vinda de outro nó, como a saída blocks do LC Krea2 LoRA Block Scan. Quando ligada, substitui o preset e as barras."
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "O modelo com a LoRA editada aplicada."
+      },
+      "1": {
+        "tooltip": "A LoRA editada, para o LC LoRA Save."
+      }
+    }
+  },
+  "LCLoRASave": {
+    "description": "Salva uma LoRA editada como um arquivo safetensors padrão lora_A / lora_B com todas as edições embutidas, para carregar em strength 1.0 em qualquer loader de LoRA. As configurações de edição ficam guardadas na metadata. O arquivo é verificado (chaves, formatos, sem NaN) antes de receber o nome.",
+    "inputs": {
+      "lora": {
+        "tooltip": "LoRA editada ou mesclada de um LC LoRA Editor ou LoRA Merge (Krea 2 ou Anima)."
+      },
+      "filename": {
+        "tooltip": "Salvo em models/loras. %source% = o nome da LoRA original. Um número é adicionado se o arquivo existir."
+      },
+      "rank": {
+        "tooltip": "0 = mantém o rank de cada camada. Qualquer outro número reajusta todas as camadas para esse rank (arquivo menor, mantém as direções mais fortes)."
+      },
+      "enabled": {
+        "tooltip": "Off = pula o save inteiro (nenhum arquivo escrito), sem dar bypass físico no nó. Converta em entrada para controlar o save a partir de um switch em outro lugar do grafo."
+      },
+      "embed_workflow": {
+        "tooltip": "Inclui o prompt e o JSON do workflow nos metadados do arquivo salvo. Desligue antes de compartilhar/publicar um checkpoint se não quiser seu grafo de nós exato anexado."
+      },
+      "metadata": {
+        "tooltip": "keep all = tudo que este salvamento normalmente grava (com embed_workflow ligado, seu grafo de nodes inteiro). necessary only = só o que o carregamento precisa (configurações de quantização, se houver) mais a arquitetura e as trigger words: sem workflow, sem detalhes de treino, sem títulos ou notas de edição. Use antes de compartilhar um arquivo."
+      },
+      "keep": {
+        "tooltip": "Rank por necessidade: cada camada recebe o menor rank que fica tão perto assim da mudança real (0.95 = dentro de 5 %), então camadas simples encolhem e as carregadas mantêm mais. 0 = desligado. Com rank definido também, rank é o máximo que qualquer camada recebe. O relatório mostra o que cada camada perdeu."
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "O que foi salvo: ranks, quanto cada camada perdeu no corte de rank, tamanho do arquivo."
+      }
+    }
+  },
+  "LCAnimaLoRAEditor": {
+    "description": "Carrega um LoRA do Anima com edições por bloco, de attention / MLP e de picos, aplica ao modelo e entrega o LoRA editado para o LC LoRA Save. O mapa de calor mostra a força de cada camada antes e depois das edições.",
+    "inputs": {
+      "model": {
+        "tooltip": "Modelo Anima. A LoRA editada é aplicada nele, como um LoRA loader."
+      },
+      "lora_name": {
+        "tooltip": "LoRA a editar, de models/loras."
+      },
+      "strength": {
+        "tooltip": "Força geral da LoRA, igual a um LoRA loader. Gravada na LoRA salva."
+      },
+      "preset": {
+        "tooltip": "Full = o LoRA como ele é. Cada preset de grupo de blocos abaixa esses blocos para 0.3. Teste cada um num batch de seed fixa e fique com o que libera o rosto. Arrastar o gráfico muda para Custom."
+      },
+      "blocks": {
+        "tooltip": "28 multiplicadores de bloco, 0 a 2 (1 = sem mudança). Arraste as barras no nó."
+      },
+      "attention": {
+        "tooltip": "Multiplicador para as camadas de atenção (self e cross attention) de todo bloco."
+      },
+      "mlp": {
+        "tooltip": "Multiplicador das camadas MLP em todo bloco."
+      },
+      "outside_blocks": {
+        "tooltip": "Multiplicador para camadas fora dos 28 blocos (LLM adapter, camada final), se a LoRA tiver alguma. A nota do heatmap diz quantas."
+      },
+      "spike_soften": {
+        "tooltip": "layers = puxa qualquer camada muito mais forte que a mesma camada em outros blocos até o limite. directions = dentro de cada camada, achata as uma ou duas direções que dominam (só arquivos lora_A / lora_B simples). both = os dois."
+      },
+      "spike_limit": {
+        "tooltip": "Quão forte um pico pode ser antes de ser suavizado. layers: vezes a mediana daquela camada em todos os blocos. directions: vezes a segunda direção mais forte da camada (LoRAs bem-comportados ficam em torno de 2). Menor = mais suavização."
+      },
+      "blocks_in": {
+        "tooltip": "Uma curva de 28 blocos vinda de outro nó, como a saída blocks do LC Anima LoRA Block Scan. Quando ligada, substitui o preset e as barras."
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "O modelo com a LoRA editada aplicada."
+      },
+      "1": {
+        "tooltip": "A LoRA editada, para o LC LoRA Save."
+      }
+    }
+  },
+  "LCMOSSLoRAEditor": {
+    "description": "Carrega um LoRA do MOSS Image com edições por camada, de attention / MLP e de picos, aplica ao modelo e entrega o LoRA editado para o LC LoRA Save. O mapa de calor mostra a força de cada camada antes e depois das edições.",
+    "inputs": {
+      "model": {
+        "tooltip": "Modelo MOSS Image. A LoRA editada é aplicada nele, como num LoRA loader."
+      },
+      "lora_name": {
+        "tooltip": "LoRA a editar, de models/loras."
+      },
+      "strength": {
+        "tooltip": "Força geral da LoRA, igual a um LoRA loader. Gravada na LoRA salva."
+      },
+      "preset": {
+        "tooltip": "Full = o LoRA como ele é. Cada preset de grupo de camadas abaixa essas camadas para 0.3. Teste cada um num batch de seed fixa e fique com o que libera o rosto. Arrastar o gráfico muda para Custom."
+      },
+      "blocks": {
+        "tooltip": "42 multiplicadores de camada, 0 a 2 (1 = sem mudança). Arraste as barras no nó."
+      },
+      "attention": {
+        "tooltip": "Multiplicador das camadas de atenção (qkv, o) em toda camada."
+      },
+      "mlp": {
+        "tooltip": "Multiplicador para as camadas feed-forward (up-gate, down) de toda camada."
+      },
+      "outside_blocks": {
+        "tooltip": "Multiplicador para camadas fora das 42 (text embedder, timestep, camada final), se a LoRA tiver alguma. A nota do heatmap diz quantas."
+      },
+      "spike_soften": {
+        "tooltip": "layers = puxa qualquer camada muito mais forte que a mesma camada em outros blocos até o limite. directions = dentro de cada camada, achata as uma ou duas direções que dominam (só arquivos lora_A / lora_B simples). both = os dois."
+      },
+      "spike_limit": {
+        "tooltip": "Quão forte um pico pode ser antes de ser suavizado. layers: vezes a mediana daquela camada em todos os blocos. directions: vezes a segunda direção mais forte da camada (LoRAs bem-comportados ficam em torno de 2). Menor = mais suavização."
+      },
+      "blocks_in": {
+        "tooltip": "Uma curva de 42 camadas vinda de outro nó, como a saída blocks do LC MOSS LoRA Block Scan. Quando ligada, substitui o preset e as barras."
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "O modelo com a LoRA editada aplicada."
+      },
+      "1": {
+        "tooltip": "A LoRA editada, para o LC LoRA Save."
+      }
+    }
+  },
+  "LCH3LoRAEditor": {
+    "description": "Carrega um LoRA do MiniMax H3 ou H3 Image com edições por bloco, de attention / MLP e de picos, aplica ao modelo e entrega o LoRA editado para o LC LoRA Save. O mapa de calor mostra a força de cada camada antes e depois das edições.",
+    "inputs": {
+      "model": {
+        "tooltip": "Modelo MiniMax H3 ou H3 Image. A LoRA editada é aplicada nele, como num LoRA loader."
+      },
+      "lora_name": {
+        "tooltip": "LoRA a editar, de models/loras."
+      },
+      "strength": {
+        "tooltip": "Força geral da LoRA, igual a um LoRA loader. Gravada na LoRA salva."
+      },
+      "preset": {
+        "tooltip": "Full = o LoRA como ele é. Cada preset de grupo abaixa esses blocos para 0.3. Teste cada um numa seed fixa e fique com o que resolve. Arrastar o gráfico muda para Custom."
+      },
+      "blocks": {
+        "tooltip": "50 multiplicadores de bloco, 0 a 2 (1 = sem mudança). Arraste as barras no nó."
+      },
+      "attention": {
+        "tooltip": "Multiplicador das camadas de atenção (qkv, out, gate) em todo bloco."
+      },
+      "mlp": {
+        "tooltip": "Multiplicador das camadas MLP (fc1, fc2) em todo bloco."
+      },
+      "outside_blocks": {
+        "tooltip": "Multiplicador para camadas fora dos 50 blocos (token refiner, projeções de entrada, camada final), se a LoRA tiver alguma."
+      },
+      "spike_soften": {
+        "tooltip": "layers = puxa qualquer camada muito mais forte que a mesma camada em outros blocos até o limite. directions = dentro de cada camada, achata as uma ou duas direções que dominam (só arquivos lora_A / lora_B simples). both = os dois."
+      },
+      "spike_limit": {
+        "tooltip": "Quão forte um pico pode ser antes de ser suavizado. layers: vezes a mediana daquela camada em todos os blocos. directions: vezes a segunda direção mais forte da camada (LoRAs bem-comportados ficam em torno de 2). Menor = mais suavização."
+      },
+      "blocks_in": {
+        "tooltip": "Uma curva de 50 blocos vinda de outro nó. Quando ligada, substitui o preset e as barras."
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "O modelo com a LoRA editada aplicada."
+      },
+      "1": {
+        "tooltip": "A LoRA editada, para o LC LoRA Save."
+      }
+    }
+  },
+  "LCH3LoRABlocks": {
+    "description": "Carrega um LoRA de H3 ou H3 Image com uma força por bloco: escolha um terço para abaixar ou arraste as barras. As barras ficam por cima da força do próprio LoRA por bloco depois da primeira rodada.",
+    "inputs": {
+      "model": {
+        "tooltip": "Modelo MiniMax H3 ou H3 Image. A LoRA editada é aplicada nele, como num LoRA loader."
+      },
+      "lora_name": {
+        "tooltip": "LoRA de H3 ou H3 Image, de models/loras."
+      },
+      "strength": {
+        "tooltip": "Força geral da LoRA, igual a um LoRA loader."
+      },
+      "preset": {
+        "tooltip": "Full = o LoRA como ele é. Cada preset abaixa aquele terço dos 50 blocos para 0.3. Nos testes os blocos do meio carregavam o visual de um LoRA de estilo, e o rosto de um LoRA de personagem ficava espalhado pelos três. Arrastar o gráfico muda para Custom."
+      },
+      "spike_soften": {
+        "tooltip": "Doma um LoRA que toma conta da imagem toda. layers = abaixa camadas muito mais fortes que a mesma camada em outros blocos. directions = achata as uma ou duas direções que dominam uma camada. both = os dois."
+      },
+      "blocks": {
+        "tooltip": "50 multiplicadores de bloco, 0 a 2 (1 = sem mudança). Arraste as barras no nó; shift-clique ou duplo clique numa barra para zerar."
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "O modelo com a LoRA editada aplicada."
+      },
+      "1": {
+        "tooltip": "A LoRA editada, para o LC LoRA Save."
+      }
+    }
+  },
+  "LCKrea2LoRABlocks": {
+    "description": "Carrega um LoRA do Krea 2 com uma força por bloco: escolha um grupo de blocos para abaixar ou arraste as barras. As barras ficam por cima da força do próprio LoRA por bloco depois da primeira rodada.",
+    "inputs": {
+      "model": {
+        "tooltip": "Modelo Krea 2. A LoRA editada é aplicada nele, como um LoRA loader."
+      },
+      "lora_name": {
+        "tooltip": "LoRA de Krea 2, de models/loras."
+      },
+      "strength": {
+        "tooltip": "Força geral da LoRA, igual a um LoRA loader."
+      },
+      "preset": {
+        "tooltip": "Full = a LoRA como ela é. Cada preset de grupo de blocos baixa esses blocos para 0.3. O face lock fica em blocos diferentes em cada LoRA (Lip Bite: blocos de rosto finais 16-21, Amateur V4: blocos de rosto 4-9), então teste cada um num batch com seed fixa e fique com o que libera o rosto. Tame whole image = blocos 4-15 em 0.7, que junto com as direções do spike_soften fez a Lip Bite parar de mudar a imagem inteira. Arrastar o gráfico troca para Custom."
+      },
+      "spike_soften": {
+        "tooltip": "Doma um LoRA que toma conta da imagem toda. layers = abaixa camadas muito mais fortes que a mesma camada em outros blocos. directions = achata as uma ou duas direções que dominam uma camada. both = os dois."
+      },
+      "blocks": {
+        "tooltip": "28 multiplicadores de bloco, 0 a 2 (1 = sem mudança). Arraste as barras no nó; shift-clique ou duplo clique numa barra para zerar."
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "O modelo com a LoRA editada aplicada."
+      },
+      "1": {
+        "tooltip": "A LoRA editada, para o LC LoRA Save."
+      }
+    }
+  },
+  "LCKrea2LoRABlockScan": {
+    "description": "Renderiza um batch de seed fixa sem o LoRA, com ele, e com cada grupo de blocos desligado, depois pontua a fixação do rosto (pontuação de mesmo rosto) e a mudança em relação ao modelo base e ao LoRA completo. Acha os blocos para abaixar no LC Krea2 LoRA Editor.",
+    "inputs": {
+      "model": {
+        "tooltip": "Modelo Krea 2, sem a LoRA."
+      },
+      "positive": {
+        "tooltip": "Um prompt que mostra um rosto (para a trava de rosto) e uma cena (para mudar a imagem inteira)."
+      },
+      "lora_name": {
+        "tooltip": "LoRA a analisar, de models/loras."
+      },
+      "groups": {
+        "tooltip": "Grupos de blocos para desligar um por vez, separados por vírgula. fusion = as camadas de fusão de texto fora dos 28 blocos. Cada grupo é mais uma linha de renders."
+      },
+      "off_value": {
+        "tooltip": "O que 'off' significa para o grupo testado. 0 = totalmente desligado."
+      },
+      "images": {
+        "tooltip": "Seeds por linha (um batch). 8 dá uma nota de mesmo rosto estável; menos é mais rápido, mas oscila mais."
+      },
+      "negative": {
+        "tooltip": "Opcional. Sem ligação = um negativo vazio (zerado), certo para cfg 1."
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "Uma linha por conjunto de render: sem LoRA, LoRA completa, depois cada grupo desligado."
+      },
+      "1": {
+        "tooltip": "Notas por linha e o que elas sugerem."
+      },
+      "2": {
+        "tooltip": "Curva sugerida de 28 blocos. Ligue no blocks do LC Krea2 LoRA Editor (converta em entrada) ou copie."
+      }
+    }
+  },
+  "LCAnimaLoRABlockScan": {
+    "description": "Renderiza um batch com seed fixa sem a LoRA, com ela, e com cada grupo de blocos desligado, depois avalia o face lock (mesmo personagem, CCIP) e a mudança em relação ao modelo base e à LoRA completa. Encontra os blocos para baixar no LC Anima LoRA Editor. O CCIP baixa uma vez (uns 150 MB).",
+    "inputs": {
+      "model": {
+        "tooltip": "Modelo Anima, sem a LoRA."
+      },
+      "positive": {
+        "tooltip": "Um prompt que mostra um personagem (para travar o rosto) e uma cena."
+      },
+      "lora_name": {
+        "tooltip": "LoRA a analisar, de models/loras."
+      },
+      "groups": {
+        "tooltip": "Grupos de blocos para desligar um por vez, separados por vírgula. outside = o adaptador de LLM e a camada final. Cada grupo é mais uma linha de renders."
+      },
+      "off_value": {
+        "tooltip": "O que 'off' significa para o grupo testado. 0 = totalmente desligado."
+      },
+      "images": {
+        "tooltip": "Seeds por linha (um batch). 8 dá uma nota de mesmo rosto estável; menos é mais rápido, mas oscila mais."
+      },
+      "negative": {
+        "tooltip": "Opcional, mas o Anima com cfg acima de 1 pede um negativo de verdade."
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "Uma linha por conjunto de render: sem LoRA, LoRA completa, depois cada grupo desligado."
+      },
+      "1": {
+        "tooltip": "Notas por linha e o que elas sugerem."
+      },
+      "2": {
+        "tooltip": "Curva sugerida de 28 blocos. Ligue no blocks_in do LC Anima LoRA Editor."
+      }
+    }
+  },
+  "LCMOSSLoRABlockScan": {
+    "description": "Renderiza um batch de seed fixa sem o LoRA, com ele, e com cada grupo de camadas desligado, depois pontua a fixação do rosto (mesmo rosto) e a mudança em relação ao modelo base e ao LoRA completo. Acha as camadas para abaixar no LC MOSS LoRA Editor.",
+    "inputs": {
+      "model": {
+        "tooltip": "Modelo MOSS Image, sem a LoRA."
+      },
+      "positive": {
+        "tooltip": "Um prompt que mostra um rosto (para a trava de rosto) e uma cena (para mudar a imagem inteira)."
+      },
+      "lora_name": {
+        "tooltip": "LoRA a analisar, de models/loras."
+      },
+      "groups": {
+        "tooltip": "Grupos de camadas (de 42) para desligar um por vez, separados por vírgula. outside = o text embedder, o timestep e a camada final, se o LoRA tiver. Cada grupo é mais uma linha de renders."
+      },
+      "off_value": {
+        "tooltip": "O que 'off' significa para o grupo testado. 0 = totalmente desligado."
+      },
+      "images": {
+        "tooltip": "Seeds por linha (um batch). 8 dá uma nota de mesmo rosto estável; menos é mais rápido, mas oscila mais."
+      },
+      "negative": {
+        "tooltip": "Opcional, mas o MOSS com cfg acima de 1 pede um negativo de verdade."
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "Uma linha por conjunto de render: sem LoRA, LoRA completa, depois cada grupo desligado."
+      },
+      "1": {
+        "tooltip": "Notas por linha e o que elas sugerem."
+      },
+      "2": {
+        "tooltip": "Curva sugerida de 42 camadas. Ligue no blocks_in do LC MOSS LoRA Editor."
+      }
+    }
+  },
+  "LCKrea2LoRAMerge": {
+    "description": "Junta de dois a quatro LoRAs do Krea 2 com uma curva A / B por bloco (sum, TIES ou balanced), aplica o resultado ao modelo e entrega para o LC LoRA Save. Os mapas de calor mostram a parte de A e de B, o resultado do merge, e onde A e B concordam ou brigam.",
+    "inputs": {
+      "model": {
+        "tooltip": "Modelo Krea 2. A LoRA mesclada é aplicada nele, como um LoRA loader."
+      },
+      "lora_a": {
+        "tooltip": "LoRA A: a LoRA principal (corpo, estilo). Barras em 0 = só esta."
+      },
+      "lora_b": {
+        "tooltip": "LoRA B: aquela da qual você quer uma parte (um rosto, um visual). Barras em 1 = só esta."
+      },
+      "strength_a": {
+        "tooltip": "Força do A antes do merge, como num LoRA loader. Vale em todos os blocos, depois as barras dividem."
+      },
+      "strength_b": {
+        "tooltip": "Força do B antes do merge, como num LoRA loader. Vale em todos os blocos, depois as barras dividem."
+      },
+      "mix": {
+        "tooltip": "Um slider para o merge inteiro. 0.5 = as barras como estão. Perto de 0 apaga o B em tudo (0.25 = A inteiro, B pela metade), perto de 1 apaga o A."
+      },
+      "method": {
+        "tooltip": "sum: as duas somadas, exatamente. Mesma imagem de dois loaders de LoRA. Comece por aqui.\nbalanced: cada LoRA levada ao mesmo tamanho primeiro, para uma barulhenta não abafar uma quieta. Use quando as duas juntas passam do ponto.\nties: mantém as mudanças mais fortes de cada LoRA e descarta as que brigam. Para dois estilos ou dois personagens que se chocam. Mais lento."
+      },
+      "preset": {
+        "tooltip": "Curva inicial. Face from B (x-y) = B dentro desses blocos, A fora. Onde um LoRA guarda o rosto muda de LoRA para LoRA: veja o mapa de calor do LoRA B. Arrastar uma barra muda para Custom."
+      },
+      "blocks": {
+        "tooltip": "28 valores de bloco: 0 = só A, 0.5 = os dois inteiros, 1 = só B. Arraste as barras no nó."
+      },
+      "ties_density": {
+        "tooltip": "Só ties: quanto de cada LoRA sobrevive (as mudanças mais fortes). 0.5 é um bom começo. Mais baixo = só as mudanças mais importantes."
+      },
+      "blocks_in": {
+        "tooltip": "Uma curva de 28 blocos vinda de outro nó. Quando ligada, substitui o preset e as barras. Arrastar uma barra desconecta ela."
+      },
+      "lora_c": {
+        "tooltip": "Terceira LoRA opcional em strength_c em todos os blocos, fora das barras. Boa para uma LoRA de detalhe ou de luz."
+      },
+      "strength_c": {
+        "tooltip": "A força da lora_c, igual em todo bloco."
+      },
+      "lora_d": {
+        "tooltip": "Quarta LoRA opcional com strength_d em todo bloco, fora das barras."
+      },
+      "strength_d": {
+        "tooltip": "A força da lora_d, igual em todo bloco."
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "O modelo com a LoRA mesclada aplicada."
+      },
+      "1": {
+        "tooltip": "A LoRA mesclada, para o LC LoRA Save."
+      }
+    }
+  },
+  "LCAnimaLoRAMerge": {
+    "description": "Junta de dois a quatro LoRAs do Anima com uma curva A / B por bloco (sum, TIES ou balanced), aplica o resultado ao modelo e entrega para o LC LoRA Save. Os mapas de calor mostram a parte de A e de B, o resultado do merge, e onde A e B concordam ou brigam.",
+    "inputs": {
+      "model": {
+        "tooltip": "Modelo Anima. A LoRA mesclada é aplicada nele, como um LoRA loader."
+      },
+      "lora_a": {
+        "tooltip": "LoRA A: a LoRA principal (corpo, estilo). Barras em 0 = só esta."
+      },
+      "lora_b": {
+        "tooltip": "LoRA B: aquela da qual você quer uma parte (um rosto, um visual). Barras em 1 = só esta."
+      },
+      "strength_a": {
+        "tooltip": "Força do A antes do merge, como num LoRA loader. Vale em todos os blocos, depois as barras dividem."
+      },
+      "strength_b": {
+        "tooltip": "Força do B antes do merge, como num LoRA loader. Vale em todos os blocos, depois as barras dividem."
+      },
+      "mix": {
+        "tooltip": "Um slider para o merge inteiro. 0.5 = as barras como estão. Perto de 0 apaga o B em tudo (0.25 = A inteiro, B pela metade), perto de 1 apaga o A."
+      },
+      "method": {
+        "tooltip": "sum: as duas somadas, exatamente. Mesma imagem de dois loaders de LoRA. Comece por aqui.\nbalanced: cada LoRA levada ao mesmo tamanho primeiro, para uma barulhenta não abafar uma quieta. Use quando as duas juntas passam do ponto.\nties: mantém as mudanças mais fortes de cada LoRA e descarta as que brigam. Para dois estilos ou dois personagens que se chocam. Mais lento."
+      },
+      "preset": {
+        "tooltip": "Por bloco: 0 = só A, 0.5 = os dois em força total, 1 = só B. Arrastar o gráfico muda para Custom."
+      },
+      "blocks": {
+        "tooltip": "28 valores de bloco: 0 = só A, 0.5 = os dois inteiros, 1 = só B. Arraste as barras no nó."
+      },
+      "ties_density": {
+        "tooltip": "Só ties: quanto de cada LoRA sobrevive (as mudanças mais fortes). 0.5 é um bom começo. Mais baixo = só as mudanças mais importantes."
+      },
+      "blocks_in": {
+        "tooltip": "Uma curva de 28 blocos vinda de outro nó. Quando ligada, substitui o preset e as barras. Arrastar uma barra desconecta ela."
+      },
+      "lora_c": {
+        "tooltip": "Terceira LoRA opcional em strength_c em todos os blocos, fora das barras. Boa para uma LoRA de detalhe ou de luz."
+      },
+      "strength_c": {
+        "tooltip": "A força da lora_c, igual em todo bloco."
+      },
+      "lora_d": {
+        "tooltip": "Quarta LoRA opcional com strength_d em todo bloco, fora das barras."
+      },
+      "strength_d": {
+        "tooltip": "A força da lora_d, igual em todo bloco."
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "O modelo com a LoRA mesclada aplicada."
+      },
+      "1": {
+        "tooltip": "A LoRA mesclada, para o LC LoRA Save."
+      }
+    }
+  },
+  "LCMOSSLoRAMerge": {
+    "description": "Junta de dois a quatro LoRAs do MOSS Image com uma curva A / B por camada (sum, TIES ou balanced), aplica o resultado ao modelo e entrega para o LC LoRA Save. Os mapas de calor mostram a parte de A e de B, o resultado do merge, e onde A e B concordam ou brigam.",
+    "inputs": {
+      "model": {
+        "tooltip": "Modelo MOSS Image. A LoRA mesclada é aplicada nele, como num LoRA loader."
+      },
+      "lora_a": {
+        "tooltip": "LoRA A: a LoRA principal (corpo, estilo). Barras em 0 = só esta."
+      },
+      "lora_b": {
+        "tooltip": "LoRA B: aquela da qual você quer uma parte (um rosto, um visual). Barras em 1 = só esta."
+      },
+      "strength_a": {
+        "tooltip": "Força do A antes do merge, como num LoRA loader. Vale em todos os blocos, depois as barras dividem."
+      },
+      "strength_b": {
+        "tooltip": "Força do B antes do merge, como num LoRA loader. Vale em todos os blocos, depois as barras dividem."
+      },
+      "mix": {
+        "tooltip": "Um slider para o merge inteiro. 0.5 = as barras como estão. Perto de 0 apaga o B em tudo (0.25 = A inteiro, B pela metade), perto de 1 apaga o A."
+      },
+      "method": {
+        "tooltip": "sum: as duas somadas, exatamente. Mesma imagem de dois loaders de LoRA. Comece por aqui.\nbalanced: cada LoRA levada ao mesmo tamanho primeiro, para uma barulhenta não abafar uma quieta. Use quando as duas juntas passam do ponto.\nties: mantém as mudanças mais fortes de cada LoRA e descarta as que brigam. Para dois estilos ou dois personagens que se chocam. Mais lento."
+      },
+      "preset": {
+        "tooltip": "Por camada: 0 = só A, 0.5 = os dois em força total, 1 = só B. Arrastar o gráfico muda para Custom."
+      },
+      "blocks": {
+        "tooltip": "42 valores de camada, 0 (A) a 1 (B). Arraste as barras no nó."
+      },
+      "ties_density": {
+        "tooltip": "Só ties: quanto de cada LoRA sobrevive (as mudanças mais fortes). 0.5 é um bom começo. Mais baixo = só as mudanças mais importantes."
+      },
+      "blocks_in": {
+        "tooltip": "Uma curva de 42 camadas vinda de outro nó. Quando ligada, substitui o preset e as barras."
+      },
+      "lora_c": {
+        "tooltip": "Terceira LoRA opcional em strength_c em todos os blocos, fora das barras. Boa para uma LoRA de detalhe ou de luz."
+      },
+      "strength_c": {
+        "tooltip": "A força da lora_c, igual em todo bloco."
+      },
+      "lora_d": {
+        "tooltip": "Quarta LoRA opcional com strength_d em todo bloco, fora das barras."
+      },
+      "strength_d": {
+        "tooltip": "A força da lora_d, igual em todo bloco."
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "O modelo com a LoRA mesclada aplicada."
+      },
+      "1": {
+        "tooltip": "A LoRA mesclada, para o LC LoRA Save."
+      }
+    }
+  },
+  "LCAnimaBlockMergeAdvanced": {
+    "description": "Merge de Anima com uma curva de ratio por bloco arrastável nos 28 blocos, mais sliders para as partes nomeadas fora deles (x embedder, timestep embedder e norm, LLM adapter, final layer). Reaproveita o próprio ModelMergeBlocks do ComfyUI. Save grava web/anima_block_presets/<name>.json.",
+    "inputs": {
+      "model1": {
+        "tooltip": "Lado da proporção 0. Blocos/regiões em 0.0 vêm inteiros deste checkpoint."
+      },
+      "model2": {
+        "tooltip": "Lado da proporção 1. Blocos/regiões em 1.0 vêm inteiros deste checkpoint."
+      },
+      "preset": {
+        "tooltip": "Incluídos: 50_50, model2_early (blocos 0-6 do model2), model2_look (blocos 7-20, onde fica o visual de um finetune do Anima), model2_late (21-27), mais o que você salvar. Carregar um define a curva e os sliders nomeados. Custom mantém o que você arrastou."
+      },
+      "edit_mode": {
+        "tooltip": "smooth = arrasta um bloco e mistura os vizinhos. spike = move só um bloco."
+      },
+      "smooth_radius": {
+        "tooltip": "Janela de vizinhos (em blocos) para o modo smooth (0 = tipo pico)."
+      },
+      "blocks_curve": {
+        "tooltip": "Lista com 28 proporções separadas por vírgula (blocks.0. - blocks.27.). 0 = tudo model1, 1 = tudo model2. Vale esta quando o preset é Custom."
+      },
+      "x_embedder": {
+        "tooltip": "x_embedder. Transforma o latent da imagem em tokens, antes do bloco 0."
+      },
+      "t_embedder": {
+        "tooltip": "t_embedder. Timestep embedding."
+      },
+      "t_embedding_norm": {
+        "tooltip": "t_embedding_norm. Norm no timestep embedding."
+      },
+      "llm_adapter": {
+        "tooltip": "llm_adapter. Leva a saída do text encoder Qwen para dentro do modelo (como o prompt é lido)."
+      },
+      "final_layer": {
+        "tooltip": "final_layer. Camada de saída, depois do bloco 27."
+      },
+      "save_name": {
+        "tooltip": "Nome do arquivo em web/anima_block_presets/ (sem extensão)."
+      },
+      "save_curve": {
+        "tooltip": "Ao rodar, grava save_name.json em web/anima_block_presets/."
+      }
+    }
+  },
+  "LCMOSSBlockMergeAdvanced": {
+    "description": "Merge de MOSS Image com uma curva de ratio por camada arrastável nas 42 camadas, mais sliders para as partes nomeadas fora delas (picture in, prompt in, timestep, modulation, final layer). Reaproveita o próprio ModelMergeBlocks do ComfyUI. Save grava web/moss_block_presets/<name>.json.",
+    "inputs": {
+      "model1": {
+        "tooltip": "Lado da proporção 0. Blocos/regiões em 0.0 vêm inteiros deste checkpoint."
+      },
+      "model2": {
+        "tooltip": "Lado da proporção 1. Blocos/regiões em 1.0 vêm inteiros deste checkpoint."
+      },
+      "preset": {
+        "tooltip": "Incluídos: 50_50, model2_early (camadas 0-13 do model2), model2_look (14-27), model2_late (28-41: teste SFT + Base, estas carregaram a maior parte da pose e do rosto), mais qualquer um que você salvar. Carregar um define a curva e os sliders nomeados. Custom mantém o que você arrastou."
+      },
+      "edit_mode": {
+        "tooltip": "smooth = arrasta um bloco e mistura os vizinhos. spike = move só um bloco."
+      },
+      "smooth_radius": {
+        "tooltip": "Janela de vizinhos (em blocos) para o modo smooth (0 = tipo pico)."
+      },
+      "blocks_curve": {
+        "tooltip": "Lista com 42 proporções separadas por vírgula (layers.0. - layers.41.). 0 = model1, 1 = model2. Arraste o gráfico para definir."
+      },
+      "image_in": {
+        "tooltip": "video_embedder. Transforma o latent da imagem em tokens, antes da camada 0."
+      },
+      "text_in": {
+        "tooltip": "text_embedder. Leva a saída do text encoder Qwen3.5 para dentro do modelo (como o prompt é lido)."
+      },
+      "timestep": {
+        "tooltip": "time_embedding. O timestep (quão ruidosa está a imagem)."
+      },
+      "modulation": {
+        "tooltip": "shared_block_modulation. Uma tabela de modulação que toda camada divide: quão forte cada camada age por passo."
+      },
+      "head_modulation": {
+        "tooltip": "video_head_modulation. Modulação da cabeça de saída."
+      },
+      "final_norm": {
+        "tooltip": "final_norm_video. Norm antes da camada de saída."
+      },
+      "final_layer": {
+        "tooltip": "final_linear_video. Camada de saída, depois da camada 41."
+      },
+      "save_name": {
+        "tooltip": "Nome do arquivo em web/moss_block_presets/ (sem extensão)."
+      },
+      "save_curve": {
+        "tooltip": "Ao rodar, grava save_name.json em web/moss_block_presets/."
+      }
+    }
+  },
+  "LCLoRABake": {
+    "description": "Incorpora até 4 LoRAs num arquivo de modelo e salva como um modelo novo, com uma curva por bloco opcional. Todo formato de LoRA que o ComfyUI lê. A receita é escrita no arquivo.",
+    "inputs": {
+      "model_name": {
+        "tooltip": "O modelo bf16 / fp16 em que gravar. Quantize o resultado depois com o LC Model Quantize."
+      },
+      "lora_1": {
+        "tooltip": "Uma LoRA feita para esta família de modelos."
+      },
+      "lora_2": {
+        "tooltip": "Uma LoRA feita para esta família de modelos."
+      },
+      "lora_3": {
+        "tooltip": "Uma LoRA feita para esta família de modelos."
+      },
+      "lora_4": {
+        "tooltip": "Uma LoRA feita para esta família de modelos."
+      },
+      "blocks_curve": {
+        "tooltip": "Opcional: um número por bloco (lista com vírgulas), multiplica as forças naquele bloco. 0 deixa o bloco em paz. Vazio = 1 em tudo. Mesmas listas do LoRA Editor e do Block Scan."
+      },
+      "outside_blocks": {
+        "tooltip": "Multiplicador para as camadas fora dos blocos numerados (embedders, lado do texto, camada final)."
+      },
+      "filename": {
+        "tooltip": "Salvo ao lado do modelo de origem, com .safetensors adicionado."
+      },
+      "device": {
+        "tooltip": "cpu: sem uso de VRAM, cerca de um minuto. gpu: mais rápido, usa um pouco de VRAM."
+      }
+    }
+  },
+  "LCModelMergeAny": {
+    "description": "Mescla dois modelos armazenados em precisões diferentes (bf16 com fp8, int8, nvfp4 ou GGUF, em qualquer ordem). O quantizado é decodificado para precisão total primeiro e o modelo de precisão total é a base, então o resultado fica em precisão total. Salve com o LC Diffusion Model Save.",
+    "inputs": {
+      "model1": {
+        "tooltip": "Qualquer precisão: bf16, fp16, fp32, fp8, int8, nvfp4 ou GGUF."
+      },
+      "model2": {
+        "tooltip": "Mesma arquitetura do model1, qualquer precisão."
+      },
+      "ratio": {
+        "tooltip": "0 = tudo model1, 1 = tudo model2, 0.5 = meio a meio."
+      },
+      "block_ratios": {
+        "tooltip": "Ratios opcionais por bloco para modelos com blocos numerados (o Krea 2 tem 28): lista separada por vírgulas, bloco 0 primeiro, mesma escala do ratio. O Flux conta primeiro os blocos duplos, depois os simples. Camadas fora dos blocos, e blocos além do fim da lista, usam ratio. Vazio = ratio em tudo."
+      }
+    }
+  },
+  "LCLoRAExtract": {
+    "description": "Faz um LoRA a partir da diferença entre um modelo com finetune e sua base (ex.: Krealism menos Krea 2 Turbo). Qualquer precisão dos dois lados. Camadas sem mudança ficam fora do arquivo.",
+    "inputs": {
+      "finetuned": {
+        "tooltip": "O finetune ou merge (ex.: Krealism). Qualquer precisão."
+      },
+      "base": {
+        "tooltip": "O modelo em que ela foi feita (ex.: Krea 2 Turbo). Qualquer precisão."
+      },
+      "parts": {
+        "tooltip": "all layers = a diferença inteira. blocks only = só os blocos numerados (no Krea 2 isso deixa de fora a fusão de texto e as camadas de embedding; use para um LoRA feito para o Krea 2 Raw). custom blocks = a lista abaixo."
+      },
+      "blocks": {
+        "tooltip": "Usado com custom blocks: intervalos e números soltos, p. ex. 14-27 ou 4-9, 16, 20-22."
+      },
+      "rank": {
+        "tooltip": "O maior rank que uma camada pode usar. Camadas que precisam de menos ficam menores."
+      },
+      "keep": {
+        "tooltip": "Quanto da mudança de cada camada manter (0.90 = 90%). Maior = mais perto do finetune, arquivo maior. Krealism: 0.90 em rank 256 igualou o modelo completo."
+      },
+      "min_change": {
+        "tooltip": "Camadas que mudaram menos que isto (relativo à camada) contam como inalteradas e ficam de fora. 0.001 pula o ruído de arredondamento do bf16."
+      },
+      "filename": {
+        "tooltip": "Salvo em models/loras. Um número é adicionado em vez de sobrescrever."
+      },
+      "enabled": {
+        "tooltip": "Off = pula o save inteiro (nenhum arquivo escrito), sem dar bypass físico no nó. Converta em entrada para controlar o save a partir de um switch em outro lugar do grafo."
+      },
+      "embed_workflow": {
+        "tooltip": "Inclui o prompt e o JSON do workflow nos metadados do arquivo salvo. Desligue antes de compartilhar/publicar um checkpoint se não quiser seu grafo de nós exato anexado."
+      },
+      "metadata": {
+        "tooltip": "keep all = tudo que este salvamento normalmente grava (com embed_workflow ligado, seu grafo de nodes inteiro). necessary only = só o que o carregamento precisa (configurações de quantização, se houver) mais a arquitetura e as trigger words: sem workflow, sem detalhes de treino, sem títulos ou notas de edição. Use antes de compartilhar um arquivo."
+      },
+      "applied_loras": {
+        "tooltip": "included = lê cada camada como ela realmente roda, com os LoRAs, merges e patches do fio MODEL aplicados (LC LoRA Loader, LoRA Editor...). Extraia 'Krealism + 3 LoRAs' como um único LoRA. file weights only = só os pesos próprios dos arquivos do modelo (o comportamento antigo)."
+      }
+    }
+  },
+  "LCScoreboard": {
+    "description": "Placar frente a frente para testes A / B. Aperte #1 Win, Tie ou #2 Win; uma vitória de um lado é uma derrota do outro. Mostra quem lidera e por quanto. O placar é salvo com o workflow.",
+    "inputs": {
+      "wins_1": {
+        "tooltip": "Vitórias do #1 (= derrotas do #2). Use os botões; digite aqui para corrigir um erro."
+      },
+      "ties": {
+        "tooltip": "Empates. Use os botões; digite aqui para corrigir um erro."
+      },
+      "wins_2": {
+        "tooltip": "Vitórias do #2 (= derrotas do #1). Use os botões; digite aqui para corrigir um erro."
+      }
+    }
+  },
+  "LCModelQuantize": {
+    "description": "Salva uma cópia menor de um diffusion model: fp8, mxfp8, nvfp4, int8 ou int4 (arquivos nativos do ComfyUI) ou GGUF de Q8_0 a Q2_K. A partir do MODEL ligado (LoRAs e merges embutidos) ou direto de um arquivo, uma camada por vez. Embedders, norms e a camada final ficam em precisão total. O modelo ligado não é alterado.",
+    "inputs": {
+      "source": {
+        "tooltip": "De onde vêm os pesos. '(use the model input)' pega o MODEL conectado, com LoRAs e merges incluídos (bom até uns 12-14B com 64 GB de RAM). Um arquivo é lido uma camada por vez, então qualquer tamanho funciona. Escolha o arquivo bf16 / fp16, não um fp8."
+      },
+      "format": {
+        "tooltip": "fp8: metade do tamanho, quase sem perda, rápido nas séries 40 / 50. mxfp8, nvfp4: só série 50. int8 (convrot): metade do tamanho, roda na série 30 também. int4: um quarto. GGUF precisa do ComfyUI-GGUF para carregar: Q8_0 quase sem perda, Q6_K / Q5_K bem perto, Q4_K_M a escolha comum para placas pequenas, Q3 / Q2 para quando nada mais cabe. _M mantém os dois primeiros e os dois últimos blocos num tipo mais alto."
+      },
+      "protect_edges": {
+        "tooltip": "Mantém o primeiro e o último bloco do transformer em precisão total também (um pouco maior, um pouco mais perto do original)."
+      },
+      "filename": {
+        "tooltip": "Salvo em models/diffusion_models. Vazio = o nome da fonte mais o formato. Uma subpasta funciona: 'Krea2/Krealism'. Um arquivo existente nunca é sobrescrito."
+      },
+      "model": {
+        "tooltip": "Usado quando source é '(use the model input)'."
+      }
+    }
+  },
+  "LCVAEMerge": {
+    "description": "Mescla os decoders de dois VAEs da mesma família, região por região, das formas grosseiras à textura fina. O encoder continua o do vae_a, então o VAE mesclado ainda serve para os modelos feitos para o vae_a.",
+    "inputs": {
+      "vae_a": {
+        "tooltip": "A base. O encoder dela é sempre mantido, então o resultado ainda combina com os modelos treinados nela."
+      },
+      "vae_b": {
+        "tooltip": "Outro VAE da mesma família (p. ex. um finetune de decoder da mesma base)."
+      },
+      "start": {
+        "tooltip": "Entrada e meio do decoder: tom e cor geral. 0 = tudo base (vae_a), 1 = tudo vae_b."
+      },
+      "coarse": {
+        "tooltip": "Primeiro estágio de upsampling: formas grandes."
+      },
+      "medium": {
+        "tooltip": "Segundo estágio de upsampling."
+      },
+      "fine": {
+        "tooltip": "Terceiro estágio de upsampling."
+      },
+      "finest": {
+        "tooltip": "Última etapa de upsampling e a camada de saída: textura fina, nitidez e o último mapeamento de cor."
+      }
+    }
+  },
+  "LCVAESave": {
+    "description": "Salva um VAE (um mesclado, por exemplo) em models/vae, em fp32, bf16 ou fp16.",
+    "inputs": {
+      "filename": {
+        "tooltip": "Salvo em models/vae, pronto para o Load VAE. Subpasta funciona. Um arquivo existente nunca é sobrescrito."
+      },
+      "precision": {
+        "tooltip": "fp32 mantém cada bit (o mais seguro para um VAE). bf16 / fp16 cortam o tamanho pela metade; bf16 pode fazer um pouco de banding em gradientes suaves."
+      },
+      "enabled": {
+        "tooltip": "Desligado pula o salvamento."
+      }
+    }
+  },
+  "LCVAECompare": {
+    "description": "Decodifica os mesmos latents com até seis VAEs e coloca lado a lado com um recorte de detalhe 1:1, um número de nitidez e quanto cada um fica longe do vae_1.",
+    "inputs": {
+      "samples": {
+        "tooltip": "Latents de um render real (saída do KSampler). Todo VAE decodifica esses mesmos latents, que é o que você vê de fato."
+      },
+      "vae_1": {
+        "tooltip": "A referência: as outras são medidas em relação a ela."
+      },
+      "labels": {
+        "tooltip": "Nomes das colunas, separados por vírgula. Vazio = vae 1, vae 2, ..."
+      },
+      "crop_size": {
+        "tooltip": "Um recorte 1:1 do meio de cada decode, mostrado grande embaixo, para julgar a textura."
+      }
+    }
+  },
+  "LCStripMetadata": {
+    "description": "Limpa os metadados de um modelo que você já salvou: o workflow embutido, detalhes de treino, títulos. Os pesos são copiados byte a byte (nunca carregados nem salvos de novo), então ele carrega exatamente como antes. Mesmas regras do switch de metadados dos nós de salvar.",
+    "inputs": {
+      "file": {
+        "tooltip": "Um modelo salvo, checkpoint, LoRA, VAE ou text encoder (.safetensors)."
+      },
+      "mode": {
+        "tooltip": "necessary only = mantém o que o carregamento precisa mais a arquitetura e as trigger words (igual ao switch dos nós de salvar). everything = só o que o modelo precisa para carregar fica."
+      },
+      "save_as": {
+        "tooltip": "new file = escreve name_clean.safetensors ao lado do original e deixa ele em paz. replace = troca o original pela cópia limpa assim que ela estiver totalmente escrita."
+      },
+      "enabled": {
+        "tooltip": "Desligado pula (nada é gravado)."
+      }
+    }
+  },
+  "LCModelFingerprint": {
+    "description": "Um modelo, ou um LoRA, está dentro deste checkpoint? Compara os próprios pesos, então funciona sem metadados: o mesmo modelo em outra precisão, um finetune dele, um merge de blocos, ou um LoRA mesclado (com sua força aproximada).",
+    "inputs": {
+      "model": {
+        "tooltip": "O checkpoint que você está checando. Carregue com o seu loader de sempre (qualquer precisão, GGUF também)."
+      },
+      "reference": {
+        "tooltip": "O modelo de onde você acha que ele veio. Necessário para comparar, e como base para checar a LoRA."
+      },
+      "lora_name": {
+        "tooltip": "Uma LoRA que você acha que foi fundida no checkpoint. Precisa da referência: o modelo base para o qual a LoRA foi feita."
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "O que foi encontrado, em palavras simples, com os números por trás."
+      },
+      "1": {
+        "tooltip": "Semelhança por bloco (verde = mesmos pesos, amarelo = próximo, vermelho = diferente). Com uma LoRA: quanto ela aparece em cada bloco."
+      }
+    }
+  },
+  "LCFingerprintLibrary": {
+    "description": "Monta a biblioteca de impressões digitais: passa pelas suas pastas e guarda uma pequena impressão digital (cerca de 1 MB) de cada modelo e LoRA, com a família dele. Depois que um arquivo entra, o original pode ir embora. O LC Fingerprint Identify usa a biblioteca para descobrir do que um arquivo novo é feito.",
+    "inputs": {
+      "folders": {
+        "tooltip": "Pastas (ou arquivos individuais) para tirar a impressão digital, uma por linha: caminhos completos, caminhos a partir da pasta do ComfyUI (models/loras), ou um nome de pasta de modelos (loras, diffusion_models, checkpoints) para todos os lugares de onde o ComfyUI lê. Todo .safetensors dentro é verificado: modelos e LoRAs vão para a biblioteca, VAEs / text encoders / upscalers são pulados."
+      },
+      "recursive": {
+        "tooltip": "Também as pastas dentro delas."
+      },
+      "skip_known": {
+        "tooltip": "Pula arquivos que já estão na biblioteca (mesmo tamanho e data), então rodar de novo só adiciona o que é novo."
+      },
+      "precision": {
+        "tooltip": "Só modelos: deixa de fora int8, mxfp8, nvfp4 e outras quantizações menores. Elas são o mesmo modelo do arquivo bf16 / fp8, só arredondado, então não acrescentam nada."
+      }
+    }
+  },
+  "LCFingerprintIdentify": {
+    "description": "Do que este arquivo é feito? Para um modelo: a receita da biblioteca de impressões digitais, bloco por bloco (quais modelos foram mesclados, em que ratio, quais LoRAs entraram), o quanto ele tem certeza, e um mapa de calor. Uma LoRA é comparada com as LoRAs da biblioteca (cópias renomeadas aparecem). Ele só consegue nomear o que está na biblioteca.",
+    "inputs": {
+      "files": {
+        "tooltip": "Arquivos ou pastas para identificar, um por linha: caminhos completos, caminhos a partir da pasta do ComfyUI, ou um nome de pasta de modelos como diffusion_models (uma pasta de downloads funciona)."
+      },
+      "add_to_library": {
+        "tooltip": "Guarda também cada um na biblioteca depois, para ser conhecido da próxima vez."
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "Do que cada arquivo é feito, em palavras."
+      },
+      "1": {
+        "tooltip": "Por bloco: de qual modelo da biblioteca ele veio (mais claro = parcela maior), LoRAs e o que não está na biblioteca. Uma imagem por modelo."
+      }
+    }
+  }
+}

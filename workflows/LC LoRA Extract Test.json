@@ -42,13 +42,19 @@
               "text": "# LC LoRA Extract 🧪\n\n### 🛑🚫✋ 현재 상태\n- ModelBuilder 0.4.0부터 들어 있습니다. **applied_loras**는 0.6.1부터입니다.\n- 5090에서 추출 한 번에 약 9분 걸립니다. 두 모델 모두 **bf16**이어야 합니다 (fp8 소스는 2.7배 커지고 반올림 노이즈로 가득합니다).\n\n## LC LoRA Extract\n\n**parts:** \n- **all layers**. Krea 2 Turbo에서 1.0으로 사용\n- **blocks only**. text fusion은 제외합니다 (Raw에서는 룩을 상쇄시킵니다). Krea 2 Raw에서 1.0 ~ 1.25로 사용.\n\n**설정**\n- **rank** 256, **keep** 0.90: 전체 모델과 일치했습니다. Rank 512도 더 가깝지 않았습니다.\n- **min_change** 0.001: 변하지 않은 레이어는 제외됩니다 *\n- 파일은 models/loras/Krea 2/Your Loras에 이름 뒤에 _new가 붙어서 저장되므로, 아무것도 덮어쓰지 않습니다.\n\n- **applied_loras**: **included** = **finetuned** 와이어에 이미 걸려 있는 LoRA와 패치도 추출 대상에 포함됩니다. Turbo를 로드하고, LoRA들을 원하는 strength로 쌓으면, 하나의 LoRA로 돌려받을 수 있습니다 (rank 128이 실제 스택과 매우 비슷하게 나왔습니다).\n\n---",
               "src": "ed633972",
               "srcTitle": "Read me"
+            },
+            "pt-BR": {
+              "text": "# LC LoRA Extract 🧪\n\n### 🛑🚫✋ Situação atual\n- No ModelBuilder desde a 0.4.0. **applied_loras** desde a 0.6.1.\n- Leva uns 9 minutos por extração numa 5090. Os dois modelos precisam ser **bf16** (fontes fp8 saem 2,7x maiores e cheias de ruído de arredondamento).\n\n## LC LoRA Extract\n\n**parts:** \n- **all layers**. Use no Krea 2 Turbo em 1.0\n- **blocks only**. Deixa de fora o text fusion (no Raw ele cancela o visual). Use no Krea 2 Raw de 1.0 a 1.25.\n\n**Configurações**\n- **rank** 256, **keep** 0.90: igualou o modelo completo. Rank 512 não chegou mais perto.\n- **min_change** 0.001: camadas sem mudança ficam de fora *\n- Os arquivos vão para models/loras/Krea 2/Your Loras com _new no nome, então nada é sobrescrito.\n\n- **applied_loras**: **included** = as LoRAs e patches que já estão no fio **finetuned** entram no que é extraído. Carregue o Turbo, empilhe suas LoRAs nas forças delas e receba tudo de volta como uma LoRA só (rank 128 ficou bem perto da pilha real).",
+              "src": "ed633972",
+              "srcTitle": "Read me"
             }
           },
           "titles": {
             "en": "Read me",
             "zh": "说明",
             "ja": "Read me",
-            "ko": "읽어 보세요"
+            "ko": "읽어 보세요",
+            "pt-BR": "Leia-me"
           }
         },
         "ue_properties": {

@@ -42,13 +42,19 @@
               "text": "# LC Model Merge (any precision) 🧪\n\n### 🛑🚫✋ 현재 상태\n- 2026-10-10에 제작, ModelBuilder 0.4.0 (아직 푸시 안 함).\n- 코어 merge는 bf16 model1과 fp8 model2에서 실패하고, fp8 model1이면 결과가 fp8로 반올림됩니다. 이 노드는 양자화된 쪽을 먼저 디코드하고 순서와 상관없이 **bf16** 결과를 유지합니다.\n\n**LC Model Merge (any precision)**\n- **ratio**: 0 = model1 전부, 1 = model2 전부.\n- **block_ratios**: 선택 사항, 블록당 값 하나(Krea 2는 28개), 쉼표 목록.\n- **report**는 각 모델이 어떤 형식으로 저장됐는지와 어느 쪽이 base가 됐는지 보여줍니다.\n\n**이번 테스트**\n- Krealism **fp8** + Turbo **bf16**을 0.5로. 평범한 50/50 merge처럼 보여야 합니다 (순수 bf16으로 같은 merge를 한 것과 fp8 반올림 오차 이내로 테스트했습니다).\n\n**LC Diffusion Model Save**\n- **enabled**가 꺼져 있습니다. 켜면 merge한 모델이 저장됩니다 (bf16, 약 26 GB).\n\n---",
               "src": "723f4221",
               "srcTitle": "Read me"
+            },
+            "pt-BR": {
+              "text": "# LC Model Merge (any precision) 🧪\n\n### 🛑🚫✋ Situação atual\n- Criado em 2026-10-10, ModelBuilder 0.4.0 (ainda não publicado).\n- O merge do core falha com um model1 bf16 e um model2 fp8, e um model1 fp8 arredonda o resultado para fp8. Este node decodifica primeiro o quantizado e mantém um resultado **bf16**, em qualquer ordem.\n\n**LC Model Merge (any precision)**\n- **ratio**: 0 = tudo model1, 1 = tudo model2.\n- **block_ratios**: opcional, um valor por bloco (o Krea 2 tem 28), lista separada por vírgulas.\n- **report** mostra como cada modelo estava armazenado e qual virou a base.\n\n**Este teste**\n- Krealism **fp8** + Turbo **bf16** em 0.5. Deve parecer um merge 50/50 normal (testado dentro do arredondamento fp8 do mesmo merge feito em bf16 puro).\n\n**LC Diffusion Model Save**\n- **enabled** está desligado. Ligue para guardar o modelo mesclado (bf16, cerca de 26 GB).\n",
+              "src": "723f4221",
+              "srcTitle": "Read me"
             }
           },
           "titles": {
             "en": "Read me",
             "zh": "说明",
             "ja": "お読みください",
-            "ko": "읽어보세요"
+            "ko": "읽어보세요",
+            "pt-BR": "Leia-me"
           }
         },
         "ue_properties": {
