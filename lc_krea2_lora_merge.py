@@ -32,7 +32,7 @@ from comfy.weight_adapter.lora import LoRAAdapter
 
 from .lc_krea2_lora_editor import (NUM_BLOCKS, _core_svd, _key_of, _load_lora_file, _lora_scale, _lowrank_norm, _parse_curve,
                                    _plain)
-from .lc_lora_arch import ANIMA, KREA2, MOSS
+from .lc_lora_arch import ANIMA, H3, KREA2, MOSS
 
 
 def _basic(n: int) -> dict:
@@ -290,6 +290,15 @@ class LCKrea2LoRAMerge:
             if name and name != "None" and abs(float(st)) > 1e-6:
                 used.append(name)
                 src.append((load(name), lambda wa, wb, st=float(st): st))
+        misfit = 0
+        if arch is H3:  # timestep layers trained on the full model (2688 wide) do not fit a pruned one (8), and the reverse
+            model_sd = model_sd or model.model.state_dict()
+            for p, _wf in src:
+                bad = [k for k, v in p.items() if _plain(v) and k in model_sd and model_sd[k].ndim == 2
+                       and (v.weights[0].shape[0], v.weights[1].shape[1]) != tuple(model_sd[k].shape)]
+                for k in bad:
+                    del p[k]
+                misfit += len(bad)
         layers, patches = {}, {}
         maps = {n: [[0.0] * arch.n for _ in arch.rows] for n in ("a", "b", "m", "ov", "dir")}
         outside = 0
@@ -399,6 +408,8 @@ class LCKrea2LoRAMerge:
             note += f" · {outside} outside the blocks"
         if len(applied) < len(patches):
             note += f" · some layers do not match this model: are they all {arch.title} LoRAs?"
+        if misfit:
+            note += f" · {misfit} layers left out: made for the other H3 size (full or pruned)"
         if sliced[1]:
             note += f" · {sliced[1]} split layers could not be joined"
         if shared:
@@ -479,7 +490,36 @@ class LCMOSSLoRAMerge(LCKrea2LoRAMerge):
                    "result, and where A and B agree or fight.")
 
 
+H3_PRESETS = _basic(H3.n)
+
+
+class LCH3LoRAMerge(LCKrea2LoRAMerge):
+    """The LoRA Merge for MiniMax H3: same methods over H3's 50 blocks."""
+    ARCH = H3
+    PRESET_TABLE = H3_PRESETS
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        d = super().INPUT_TYPES()
+        r = d["required"]
+        r["model"] = ("MODEL", {"tooltip": "MiniMax H3 model. The merged LoRA is applied to it, like a LoRA loader."})
+        r["preset"] = ([*H3_PRESETS, "Custom"], {"default": "Both full",
+                       "tooltip": "Per block: 0 = only A, 0.5 = both at full strength, 1 = only B. Dragging the graph "
+                                  "switches to Custom."})
+        r["blocks"] = ("STRING", {"default": ", ".join(["0.5"] * H3.n),
+                                  "tooltip": "50 block values, 0 (A) to 1 (B). Drag the bars on the node."})
+        d["optional"]["blocks_in"] = ("STRING", {"forceInput": True,
+                                                 "tooltip": "A 50-block curve from another node. When wired it replaces the "
+                                                            "preset and the bars."})
+        return d
+
+    CATEGORY = "LC ModelBuilder/MiniMax H3"
+    DESCRIPTION = ("Merges two to four MiniMax H3 LoRAs with a per-block A / B curve (sum, TIES or balanced), applies the "
+                   "result to the model and outputs it for LC LoRA Save. The heatmaps show A's and B's share, the merged "
+                   "result, and where A and B agree or fight.")
+
+
 NODE_CLASS_MAPPINGS = {"LCKrea2LoRAMerge": LCKrea2LoRAMerge, "LCAnimaLoRAMerge": LCAnimaLoRAMerge,
-                       "LCMOSSLoRAMerge": LCMOSSLoRAMerge}
+                       "LCMOSSLoRAMerge": LCMOSSLoRAMerge, "LCH3LoRAMerge": LCH3LoRAMerge}
 NODE_DISPLAY_NAME_MAPPINGS = {"LCKrea2LoRAMerge": "LC Krea2 LoRA Merge", "LCAnimaLoRAMerge": "LC Anima LoRA Merge",
-                              "LCMOSSLoRAMerge": "LC MOSS LoRA Merge"}
+                              "LCMOSSLoRAMerge": "LC MOSS LoRA Merge", "LCH3LoRAMerge": "LC H3 LoRA Merge"}

@@ -9,6 +9,7 @@ Model and checkpoint merging tools by lonecatone23. Companion pack to [ComfyUI_L
 | LC Krea2 Block Merge Advanced | Merge two Krea2 checkpoints with a draggable per-block ratio curve across the 28 uniform MMDiT blocks, plus individual sliders for the 10 named regions. Save/load named presets. |
 | LC Anima Block Merge Advanced | The same for Anima: a curve over its 28 blocks, plus sliders for the x embedder, timestep embedder and norm, LLM adapter and final layer. |
 | LC MOSS Block Merge Advanced | The same for MOSS Image: a curve over its 42 layers, plus sliders for picture in, prompt in, timestep, shared modulation and the final layer. |
+| LC H3 Block Merge Advanced | 🧪 **BETA, still in testing.** The same for MiniMax H3: a curve over its 50 blocks, plus sliders for video in, audio in, prompt in, prompt refiner and the final layer. Mixes bf16 with int8. |
 | LC Krea2 Semantic Vector Tuner | Amplify or attenuate regions of a single Krea2 checkpoint's own weights. Not a merge — one model in, one model out. |
 | LC Checkpoint Save | All-in-one checkpoint saver — model + clip + vae, all required. Adds an `enabled` toggle and a per-save `embed_workflow` toggle that core's stock Save Checkpoint node doesn't have. |
 | LC Diffusion Model Save | Same as LC Checkpoint Save but model-only — no clip/vae sockets at all. |
@@ -32,6 +33,7 @@ Model and checkpoint merging tools by lonecatone23. Companion pack to [ComfyUI_L
 | LC Anima LoRA Editor / Block Scan / Merge | 🧪 **BETA, still in testing.** The three Krea 2 LoRA tools for Anima: same controls, Anima's 28 blocks and layer types. The Block Scan scores anime faces with CCIP. |
 | LC MOSS LoRA Editor / Block Scan / Merge | 🧪 **BETA, still in testing.** The three Krea 2 LoRA tools for MOSS Image: its 42 layers, and q / k / v LoRAs joined into qkv. |
 | LC H3 LoRA Editor | 🧪 **BETA, still in testing.** The Krea 2 LoRA Editor for MiniMax H3 and H3 Image: its 50 blocks. |
+| LC H3 LoRA Merge | 🧪 **BETA, still in testing.** The Krea 2 LoRA Merge for MiniMax H3: its 50 blocks. |
 | LC Krea2 LoRA Blocks 🎚️ / LC H3 LoRA Blocks 🎚️ | Load a LoRA with a strength per block: pick a block group to turn down or drag the bars. |
 | LC Scoreboard 🏆 | Head-to-head counter for A / B tests: #1 Win / Tie / #2 Win buttons, a reset, and the leader and percentages shown on the node. |
 
@@ -150,6 +152,25 @@ The Krea2 Block Merge Advanced for MOSS Image. MOSS has one stream (text and pic
 
 - **0 = all model1, 1 = all model2**, per layer and per named slider (**image_in**, **text_in**, **timestep**, shared modulation, final layer).
 - Bundled presets: **50_50**, **model2_early**, **model2_look**, **model2_late**. Your own save to `web/moss_block_presets/`.
+
+### LC H3 Block Merge Advanced
+
+🧪 **BETA, still in testing.** The Krea2 Block Merge Advanced for MiniMax H3. One curve over the 50 blocks, picture and sound together. Core has no H3 merge node.
+
+- **0 = all model1, 1 = all model2**, per block and per named slider (**video_in**, **audio_in**, **text_in**, **text_refiner**, **final_layer**).
+- Any precision, bf16 with int8 included. The full-precision model is the base.
+- Merge pruned with pruned and full with full. Mixed sizes run, but the timestep layers stay the base's.
+- Pruned files don't all store the timestep the same way (stock FL2VA and 10Eros differ). The node lines them up first. **LC Model Merge (any precision)** does the same.
+- Bundled presets: **50_50**, **model2_early** (0-16), **model2_middle** (17-33), **model2_late** (34-49). Your own save to `web/h3_block_presets/`.
+- **report** says what was merged. Save the result with **LC Diffusion Model Save**.
+
+### LC H3 LoRA Merge
+
+🧪 **BETA, still in testing.** The Krea2 LoRA Merge over H3's 50 blocks, same methods and heatmaps. LC LoRA Save saves its output.
+
+- Rows: **qkv**, **o**, **gate** (attention), **fc1**, **fc2** (feed-forward), **adaln** (timestep).
+- ⚠️ **ties** cuts the result to rank 128. Big turbo LoRAs (rank 384) lose some of it, so use **sum** for those.
+- Timestep layers made for the other H3 size (full or pruned) are left out, and the note on the node says how many.
 
 ### LC LoRA Bake 🍞
 
@@ -341,7 +362,7 @@ Does every picture of a character dataset still look like her? Compares each fac
 5. 💡 The **LC Face Variety Test** workflow in `workflows/` also uses **LC Image Batch From Folder** from [ComfyUI_LC123_nodes](https://github.com/lonecatone23/ComfyUI_LC123_nodes) (v1.40.0 or newer).
    - **LC Model Merge Any Precision Test**, **LC LoRA Extract Test**, **LoRA Test** and **Model test** (A / B tests with **LC Scoreboard 🏆**) are in `workflows/` too. They use LC123 nodes, and **LoRA Test** also uses LC Vision.
    - **LC Krea2 Block Merge** (Block Merge Advanced, Semantic Vector Tuner, re-inject and save) and **LC ModelBuilder Node Examples** (every node, one group per job, switched on one group at a time) are there too.
-   - So are **LC Krea2 LoRA Editor V1.1**, **LC Krea2 LoRA Merger**, **LC Anima LoRA Editor**, **LC Model Fingerprint V1.1**, **LC Model Quantize**, **LC VAE Merge**, **Model test v2** and **Model test Multi**.
+   - So are **LC H3 Block Merge**, **LC H3 LoRA Merge**, **LC Krea2 LoRA Editor V1.1**, **LC Krea2 LoRA Merger**, **LC Anima LoRA Editor**, **LC Model Fingerprint V1.1**, **LC Model Quantize**, **LC VAE Merge**, **Model test v2** and **Model test Multi**.
 6. 💡 Hard-refresh your browser (`Ctrl+Shift+R`) after updating, so the new JS chrome actually loads.
 
 ---

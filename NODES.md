@@ -33,7 +33,9 @@ Registered class IDs:
 * LCKrea2LoRABlocks
 * LCMOSSLoRABlockScan
 * LCMOSSLoRAMerge
+* LCH3LoRAMerge
 * LCMOSSBlockMergeAdvanced
+* LCH3BlockMergeAdvanced
 * LCLoRABake
 
 Comfy Registry discovers nodes from NODE_CLASS_MAPPINGS at publish time.

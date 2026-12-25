@@ -101,6 +101,17 @@ CFG.LCMOSSLoRAMerge = {
     }[name] || null;
   },
 };
+// H3: 50 blocks, the same presets (mirrors H3_PRESETS in lc_krea2_lora_merge.py)
+CFG.LCH3LoRAMerge = {
+  ...CFG.LCMOSSLoRAMerge, n: 50, dividers: [25], rows: H3_ROWS,
+  preset(name) {
+    const n = 50, f = (fn) => Array.from({ length: n }, (_, i) => fn(i));
+    return {
+      "Both full": f(() => 0.5), "A early, B late": f((i) => (i < 25 ? 0 : 1)), "B early, A late": f((i) => (i < 25 ? 1 : 0)),
+      "A only": f(() => 0), "B only": f(() => 1),
+    }[name] || null;
+  },
+};
 
 function conflictColor(dir, t) {
   // green = same way, red = against, grey = shared but neither; t (0..1) = how much they change the same thing
@@ -149,6 +160,23 @@ function heat(t) {
   return `rgb(${r},${g},${b})`;
 }
 
+// The note under the maps, broken into lines that fit. Extra lines take their room from the bars: the node keeps its size.
+const NOTE_LINE = 12;
+function noteLines(ctx, text, width) {
+  const words = String(text).split(" ");
+  const lines = [""];
+  for (const w of words) {
+    const t = lines[lines.length - 1] ? `${lines[lines.length - 1]} ${w}` : w;
+    if (ctx.measureText(t).width <= width || !lines[lines.length - 1]) lines[lines.length - 1] = t;
+    else lines.push(w);
+  }
+  if (lines.length > 4) {
+    lines.length = 4;
+    lines[3] += " …"; // the whole text is in the hover title
+  }
+  return lines;
+}
+
 function draw(node) {
   const ui = node._lcLE;
   if (!ui) return;
@@ -173,7 +201,13 @@ function draw(node) {
   const maps = map ? map.maps || [["before", map.before], ["after (same scale)", map.after]] : null;
 
   // bars, with the LoRA's own strength per block behind them (Editor)
-  const top = 6, h = H_BARS - 12;
+  const wiredNote = wired(node) ? (map?.wired ? "bars from blocks_in (drag to edit: unplugs it) · " : "blocks_in wired (drag to edit: unplugs it) · ") : "";
+  const note = wiredNote + (map ? map.note : cfg.hint || "Run once to see the LoRA's layer strengths.");
+  ctx.font = "10px sans-serif";
+  const lines = noteLines(ctx, note, cw - 6);
+  if (cv.title !== note) cv.title = note;
+  const bars = (ui.bars = H_BARS - (lines.length - 1) * NOTE_LINE);
+  const top = 6, h = bars - 12;
   ctx.fillStyle = "rgba(0,0,0,0.28)";
   ctx.fillRect(L, top, gw, h);
   if (maps && cfg.backdrop) {
@@ -226,7 +260,7 @@ function draw(node) {
   }
 
   // heatmaps
-  let y = H_BARS + 10;
+  let y = bars + 10;
   const drawMap = (label, m, mx, cell) => {
     ctx.textAlign = "left";
     ctx.fillStyle = "rgba(255,255,255,0.6)";
@@ -263,8 +297,7 @@ function draw(node) {
   ctx.textAlign = "left";
   ctx.fillStyle = "rgba(255,255,255,0.65)";
   ctx.font = "10px sans-serif";
-  const wiredNote = wired(node) ? (map?.wired ? "bars from blocks_in (drag to edit: unplugs it) · " : "blocks_in wired (drag to edit: unplugs it) · ") : "";
-  ctx.fillText(wiredNote + (map ? map.note : cfg.hint || "Run once to see the LoRA's layer strengths."), 2, H_TOTAL - 5, cw - 4);
+  lines.forEach((t, i) => ctx.fillText(t, 2, H_TOTAL - 5 - (lines.length - 1 - i) * NOTE_LINE));
 }
 
 function blockAt(node, ev) {
@@ -274,10 +307,11 @@ function blockAt(node, ev) {
   const x = (ev.clientX - r.left) * sx;
   const y = (ev.clientY - r.top) * sx;
   const L = 40, gw = (cv.clientWidth || 300) - L - 6;
-  if (y > H_BARS || x < L || x > L + gw) return null;
+  const bars = node._lcLE.bars || H_BARS;
+  if (y > bars || x < L || x > L + gw) return null;
   const mxv = node._lcCfg.max;
   const N = nOf(node);
-  return { b: Math.max(0, Math.min(N - 1, Math.floor(((x - L) / gw) * N))), v: Math.max(0, Math.min(mxv, mxv * (1 - (y - 6) / (H_BARS - 12)))) };
+  return { b: Math.max(0, Math.min(N - 1, Math.floor(((x - L) / gw) * N))), v: Math.max(0, Math.min(mxv, mxv * (1 - (y - 6) / (bars - 12)))) };
 }
 
 function setup(node, cfg) {

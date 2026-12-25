@@ -587,6 +587,58 @@
       }
     }
   },
+  "LCH3BlockMergeAdvanced": {
+    "description": "50 ブロックにわたるドラッグ可能なブロックごとの比率カーブによる MiniMax H3 のマージで、その外にある名前付きパーツ（映像入力、音声入力、プロンプト入力、プロンプト refiner、最終レイヤー）用のスライダーもあります。bf16 と int8 を含め、精度の違うモデルを混ぜられ、pruned ファイルの timestep レイヤーもそろえます。LC Diffusion Model Save で保存します。",
+    "inputs": {
+      "model1": {
+        "tooltip": "比率 0 側。どの精度でも使えます: bf16、fp8、int8、GGUF。"
+      },
+      "model2": {
+        "tooltip": "比率 1 側。どの精度でも使えます。pruned は pruned と、full は full とマージします。"
+      },
+      "preset": {
+        "tooltip": "同梱: 50_50、model2_early（model2 のブロック 0-16）、model2_middle（17-33）、model2_late（34-49）、および保存したもの。読み込むとカーブと名前付きスライダーが設定されます。Custom はドラッグした状態を保持します。"
+      },
+      "edit_mode": {
+        "tooltip": "smooth = 1つのブロックをドラッグして隣をブレンドします。spike = 1つのブロックだけを動かします。"
+      },
+      "smooth_radius": {
+        "tooltip": "smooth モード用の近傍ウィンドウ（ブロック数）（0 = spike に近い動作）。"
+      },
+      "blocks_curve": {
+        "tooltip": "50 個の比率のカンマ区切りリスト（blocks.0. - blocks.49.）。0 = model1、1 = model2。グラフをドラッグして設定します。"
+      },
+      "video_in": {
+        "tooltip": "video_patch_proj。映像 latent をトークンに変換します（ブロック 0 の前）。"
+      },
+      "audio_in": {
+        "tooltip": "audio_patch_proj。音声 latent をトークンに変換します（ブロック 0 の前）。"
+      },
+      "text_in": {
+        "tooltip": "condition_proj。テキストエンコーダーの出力をモデルに対応づけます（プロンプトの読み取り方）。"
+      },
+      "text_refiner": {
+        "tooltip": "token_refiner。ブロック 0 の前にプロンプトを処理する 2 つの小さなブロックです。"
+      },
+      "final_layer": {
+        "tooltip": "final_layer。ブロック 49 の後の、映像と音声の出力です。"
+      },
+      "save_name": {
+        "tooltip": "web/h3_block_presets/ 配下のファイル名 (拡張子なし)。"
+      },
+      "save_curve": {
+        "tooltip": "実行時に、save_name.json を web/h3_block_presets/ に書き込みます。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "マージしたモデルです。"
+      },
+      "1": {
+        "tooltip": "マージした内容: 精度、レイヤー数、そろえたものやそのまま残したもの。"
+      }
+    }
+  },
   "LCLoRABake": {
     "description": "最大4個の LoRA をモデルファイルにベイクして新しいモデルとして保存します。ブロックごとのカーブも任意で使えます。ComfyUI が読み込めるすべての LoRA 形式に対応します。レシピはファイルに書き込まれます。",
     "inputs": {
@@ -1096,6 +1148,65 @@
       },
       "blocks_in": {
         "tooltip": "別のノードからの 42 層のカーブ。つなぐとプリセットとバーの代わりになります。"
+      },
+      "lora_c": {
+        "tooltip": "任意の3つ目の LoRA。すべてのブロックで strength_c を適用 (カーブには乗りません)。"
+      },
+      "strength_c": {
+        "tooltip": "lora_c の強さ。全ブロックで同じです。"
+      },
+      "lora_d": {
+        "tooltip": "任意の4つ目の LoRA。すべてのブロックで strength_d を適用 (カーブには乗りません)。"
+      },
+      "strength_d": {
+        "tooltip": "lora_d の強さ。全ブロックで同じです。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "マージした LoRA を適用したモデルです。"
+      },
+      "1": {
+        "tooltip": "マージ済みの LoRA。LC LoRA Save 用。"
+      }
+    }
+  },
+  "LCH3LoRAMerge": {
+    "display_name": "LC H3 LoRA Merge",
+    "description": "2 ～ 4 個の MiniMax H3 LoRA をブロックごとの A / B カーブ（sum、TIES、balanced）でマージし、モデルに適用して LC LoRA Save 用に出力します。ヒートマップに A と B の割合、マージ結果、A と B が一致・衝突する場所が出ます。",
+    "inputs": {
+      "model": {
+        "tooltip": "MiniMax H3 モデル。LoRA ローダーと同じように、マージした LoRA が適用されます。"
+      },
+      "lora_a": {
+        "tooltip": "LoRA A (models/loras から)。"
+      },
+      "lora_b": {
+        "tooltip": "LoRA B (models/loras から)。"
+      },
+      "strength_a": {
+        "tooltip": "マージ前の A の強さ。LoRA ローダーと同じです。全ブロックにかかり、その後バーで配分します。"
+      },
+      "strength_b": {
+        "tooltip": "マージ前の B の強さ。LoRA ローダーと同じです。全ブロックにかかり、その後バーで配分します。"
+      },
+      "mix": {
+        "tooltip": "通常のモデルマージのような、マージ全体用のスライダー1つ：0 = LoRA A のみ、1 = LoRA B のみ。0.5 ではバーが設定どおりに適用され、0 に向かうと B がどこでも薄れ、1 に向かうと A が薄れます。"
+      },
+      "method": {
+        "tooltip": "sum = LoRA をそのまま正確に加算します (高速)。ties = 各 LoRA の最も強い変化を残し、互いに打ち消し合うものを落とします。例えば2つのスタイルや2人のキャラクターのように衝突する LoRA 向けです。遅くなります (すべてのレイヤーに作用)。 balanced = 先に各 LoRA を同じ強さにそろえるので、強い LoRA が弱い LoRA をかき消さず、マージ結果は重ねがけではなく LoRA 1 つ分の強さになります (高速)。"
+      },
+      "preset": {
+        "tooltip": "ブロックごと: 0 = A のみ、0.5 = 両方フル、1 = B のみ。グラフをドラッグすると Custom になります。"
+      },
+      "blocks": {
+        "tooltip": "50 ブロックの値、0（A）～ 1（B）。ノード上のバーをドラッグします。"
+      },
+      "ties_density": {
+        "tooltip": "ties のみ:各 LoRA の変化のうち残す割合(強いもの)です。低いほど、最も重要な変化だけが残ります。"
+      },
+      "blocks_in": {
+        "tooltip": "別のノードからの 50 ブロックのカーブ。つなぐとプリセットとバーの代わりになります。"
       },
       "lora_c": {
         "tooltip": "任意の3つ目の LoRA。すべてのブロックで strength_c を適用 (カーブには乗りません)。"

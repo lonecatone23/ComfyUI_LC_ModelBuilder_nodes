@@ -22,6 +22,7 @@ import sys
 
 import torch
 
+import comfy.lora
 import comfy.model_management as mm
 import comfy.utils
 
@@ -56,8 +57,8 @@ def _gguf_dequant():
     return None
 
 
-def _dequant(t, device) -> torch.Tensor:
-    """Full-precision copy of one weight, returned as bf16 on the CPU."""
+def _unpack(t, device) -> torch.Tensor:
+    """Full-precision copy of one weight, on device."""
     kind = next((c.__name__ for c in type(t).__mro__ if c.__name__ in _QUANT_CLASSES), None)
     if kind == "GGMLTensor":
         fn = _gguf_dequant()
@@ -71,7 +72,18 @@ def _dequant(t, device) -> torch.Tensor:
             out = t.dequantize()
     else:
         out = t.to(device, torch.float32)
-    return out.to(torch.bfloat16).cpu()
+    return out.to(device)
+
+
+def _dequant(t, device) -> torch.Tensor:
+    """Full-precision copy of one weight, returned as bf16 on the CPU."""
+    return _unpack(t, device).to(torch.bfloat16).cpu()
+
+
+def _unpack_later(t):
+    """One quantized weight as a patch core can use: core calls the function when it merges that layer. Unpacking the
+    whole model up front kept about 40 GB of RAM busy for MiniMax H3."""
+    return (torch.zeros(1), lambda a, **_kw: _unpack(t, a.device).to(a.dtype))
 
 
 def _param(model, key):
@@ -133,6 +145,110 @@ def _parse_blocks(text: str):
     return vals
 
 
+_TABLE = "diffusion_model.adaln_t_table"
+
+
+def _patched(model, key, device):
+    """One weight in float32 with the model's own patches (LoRAs, earlier merges) applied."""
+    t = _param(model, key)
+    w = (_dequant(t, device) if _is_quant(t) else t).to(device, torch.float32)
+    extra = (getattr(model, "patches", {}) or {}).get(key)
+    return comfy.lora.calculate_weight(list(extra), w.clone(), key) if extra else w
+
+
+def _h3_timestep(base, other, keys, device):
+    """Pruned MiniMax H3 files keep the timestep as a small table (8 columns) that every adaln_proj layer reads, and two
+    files can hold the same table in different coordinates. Mixing table with table and layer with layer then scrambles
+    the timestep (3x the size of the signal for stock FL2VA + a 10Eros file). So: keep the base's table and rewrite the
+    other model's adaln layers for it.
+    Returns (weights to use for "other", keys to leave as the base has them, note)."""
+    adaln = [k for k in keys if ".adaln_proj." in k]
+    ta, tb = _param(base, _TABLE), _param(other, _TABLE)
+    if ta is None and tb is None:
+        return {}, set(), ""
+    if ta is None or tb is None or ta.shape != tb.shape:
+        return {}, {_TABLE, *adaln}, "timestep layers kept from the base: one model is full, the other pruned"
+    ta, tb = ta.detach().to("cpu", torch.float64), tb.detach().to("cpu", torch.float64)
+    if torch.equal(ta, tb):
+        return {}, set(), ""
+    a = torch.cat([ta, torch.ones(len(ta), 1, dtype=torch.float64)], 1)
+    r = torch.linalg.pinv(a) @ tb  # tb = ta @ r[:-1] + r[-1]
+    if float((a @ r - tb).norm() / tb.norm()) > 0.02:
+        return {}, {_TABLE, *adaln}, "timestep layers kept from the base: the two timestep tables do not convert"
+    r = r.to(device, torch.float32)
+    out = {}
+    for k in adaln:
+        if not k.endswith(".weight"):
+            continue
+        kb = k[:-len("weight")] + "bias"
+        if _param(other, k) is None or _param(other, kb) is None:
+            continue
+        w, b = _patched(other, k, device), _patched(other, kb, device)
+        out[k], out[kb] = (w @ r[:-1].T).cpu(), (b + w @ r[-1]).cpu()
+    return out, {_TABLE}, "timestep layers converted to the base's table"
+
+
+def merge_models(model1, model2, share2, title):
+    """Merge with share2(key) = how much of model2 a weight gets (0 to 1). Returns (model, info for the report)."""
+    k1 = [k for k in model1.model_state_dict(filter_prefix="diffusion_model.") if not k.endswith(_SKIP_SUFFIX)]
+    k2 = [k for k in model2.model_state_dict(filter_prefix="diffusion_model.") if not k.endswith(_SKIP_SUFFIX)]
+    p1, p2 = _precision(model1, k1), _precision(model2, k2)
+    q1, q2 = _quantized(model1, k1), _quantized(model2, k2)
+
+    # the full-precision model is the base, so the result is not rounded to a quantized format
+    swapped = q1 and not q2
+    base, other, keys_base = (model2, model1, k2) if swapped else (model1, model2, k1)
+    device = mm.get_torch_device()
+    converted, keep, note = _h3_timestep(base, other, keys_base, device)
+    groups: dict[float, dict] = {}
+    merged = skipped = baked = 0
+    other_patches = getattr(other, "patches", {}) or {}  # LoRAs and earlier merges on the patched-in model
+    for key in keys_base:
+        if key in keep:
+            continue
+        t_base, t_other = _param(base, key), _param(other, key)
+        if t_base is None or t_other is None:
+            continue
+        if tuple(t_other.shape) != tuple(t_base.shape):
+            skipped += 1
+            continue
+        merged += 1
+        s = share2(key)
+        s = round(1.0 - s if swapped else s, 6)  # the patch source is "other": model1 when swapped
+        if s <= 0.0:
+            continue
+        extra = other_patches.get(key)
+        if key in converted:  # already holds the other model's patches
+            patch = (converted[key],)
+        else:
+            # the list form is the one core's own merge nodes use: weight + patches, worked out when the layer is merged
+            if _is_quant(t_other):
+                patch = [_unpack_later(t_other)] + list(extra or [])
+            else:
+                patch = [(t_other, lambda a, **_kw: a)] + list(extra) if extra else (t_other,)
+        groups.setdefault(s, {})[key] = patch
+        baked += bool(extra)
+
+    if merged < 0.5 * max(1, sum(1 for k in keys_base if k.endswith(".weight"))):
+        raise ValueError(f"{title}: only {merged} matching weights. Are model1 and model2 the same architecture?")
+
+    out = base.clone()
+    for s, patches in groups.items():
+        out.add_patches(patches, s, 1.0 - s)
+
+    result = (p2 if swapped else p1) if not (q1 and q2) else p1
+    lines = [f"model1: {p1}   model2: {p2}",
+             f"base: {'model2 (model1 is quantized)' if swapped else 'model1'}   result: {result}",
+             f"merged {merged} weights" + (f", skipped {skipped} (shape mismatch)" if skipped else "")]
+    if note:
+        lines.append(note)
+    if q1 and q2:
+        lines.append("both models are quantized: the result is rounded back to model1's format")
+    if baked:
+        lines.append(f"LoRAs / patches on {'model1' if swapped else 'model2'}: included ({baked} weights)")
+    return out, lines
+
+
 class LCModelMergeAny:
     @classmethod
     def INPUT_TYPES(cls):
@@ -161,68 +277,25 @@ class LCModelMergeAny:
                    "base, so the result stays full precision. Save it with LC Diffusion Model Save.")
 
     def merge(self, model1, model2, ratio, block_ratios=""):
-        k1 = [k for k in model1.model_state_dict(filter_prefix="diffusion_model.") if not k.endswith(_SKIP_SUFFIX)]
-        k2 = [k for k in model2.model_state_dict(filter_prefix="diffusion_model.") if not k.endswith(_SKIP_SUFFIX)]
-        p1, p2 = _precision(model1, k1), _precision(model2, k2)
-        q1, q2 = _quantized(model1, k1), _quantized(model2, k2)
-
-        # the full-precision model is the base, so the result is not rounded to a quantized format
-        swapped = q1 and not q2
-        base, other, keys_base = (model2, model1, k2) if swapped else (model1, model2, k1)
+        title = "LC Model Merge (any precision)"
         blocks = _parse_blocks(block_ratios)
-        numbers = _block_numbers(keys_base) if blocks else {}
+        numbers = _block_numbers(model1.model_state_dict(filter_prefix="diffusion_model.")) if blocks else {}
         if blocks and not numbers:
-            raise ValueError("LC Model Merge (any precision): this model has no numbered blocks, so block_ratios can't be "
-                             "used. Clear it to merge with ratio.")
+            raise ValueError(f"{title}: this model has no numbered blocks, so block_ratios can't be used. Clear it to "
+                             "merge with ratio.")
 
-        def share(key):  # how much of model2 this key gets
+        def share2(key):
             m = _BLOCK.match(key) if blocks else None
             n = numbers.get((m.group(1), int(m.group(2))), len(blocks)) if m else len(blocks)
-            r = blocks[n] if n < len(blocks) else ratio
-            return 1.0 - r if swapped else r  # the patch source is "other": model1 when swapped
+            return blocks[n] if n < len(blocks) else ratio
 
-        device = mm.get_torch_device()
-        groups: dict[float, dict] = {}
-        merged = skipped = baked = 0
-        other_patches = getattr(other, "patches", {}) or {}  # LoRAs and earlier merges on the patched-in model
-        for key in keys_base:
-            t_base, t_other = _param(base, key), _param(other, key)
-            if t_base is None or t_other is None:
-                continue
-            if tuple(t_other.shape) != tuple(t_base.shape):
-                skipped += 1
-                continue
-            w = _dequant(t_other, device) if _is_quant(t_other) else t_other
-            # with patches: the form core's own merge nodes use, applied when the weight is
-            extra = other_patches.get(key)
-            patch = [(w, lambda a, **_kw: a)] + list(extra) if extra else (w,)
-            groups.setdefault(round(share(key), 6), {})[key] = patch
-            merged += 1
-            baked += bool(extra)
-
-        if merged < 0.5 * max(1, sum(1 for k in keys_base if k.endswith(".weight"))):
-            raise ValueError(f"LC Model Merge (any precision): only {merged} matching weights. "
-                             "Are model1 and model2 the same architecture?")
-
-        out = base.clone()
-        for s, patches in groups.items():
-            if s > 0.0:
-                out.add_patches(patches, s, 1.0 - s)
-
-        result = (p2 if swapped else p1) if not (q1 and q2) else p1
-        lines = [f"model1: {p1}   model2: {p2}",
-                 f"base: {'model2 (model1 is quantized)' if swapped else 'model1'}   result: {result}",
-                 f"merged {merged} weights" + (f", skipped {skipped} (shape mismatch)" if skipped else "")]
-        if q1 and q2:
-            lines.append("both models are quantized: the result is rounded back to model1's format")
-        if baked:
-            lines.append(f"LoRAs / patches on {'model1' if swapped else 'model2'}: included ({baked} weights)")
+        out, lines = merge_models(model1, model2, share2, title)
         if blocks:
             lines.append(f"block ratios: {len(blocks)} values for {len(numbers)} blocks"
                          + (f", the other {len(numbers) - len(blocks)} use ratio" if len(blocks) < len(numbers) else "")
                          + (f", {len(blocks) - len(numbers)} not used" if len(blocks) > len(numbers) else ""))
         report = "\n".join(lines)
-        print("[LC Model Merge (any precision)] " + report.replace("\n", " | "))
+        print(f"[{title}] " + report.replace("\n", " | "))
         return (out, report)
 
 

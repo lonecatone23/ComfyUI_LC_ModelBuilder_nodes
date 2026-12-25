@@ -587,6 +587,58 @@
       }
     }
   },
+  "LCH3BlockMergeAdvanced": {
+    "description": "MiniMax H3 合并，提供贯穿 50 个块的可拖动逐块比例曲线，另有滑块控制这些块之外的命名部分（视频输入、音频输入、提示词输入、提示词 refiner、最终层）。可混合不同精度，包括 bf16 与 int8，并会对齐 pruned 文件的 timestep 层。用 LC Diffusion Model Save 保存。",
+    "inputs": {
+      "model1": {
+        "tooltip": "比例 0 一侧。任意精度：bf16、fp8、int8 或 GGUF。"
+      },
+      "model2": {
+        "tooltip": "比例 1 一侧。任意精度。pruned 与 pruned 合并，full 与 full 合并。"
+      },
+      "preset": {
+        "tooltip": "内置：50_50、model2_early（来自 model2 的第 0-16 块）、model2_middle（17-33）、model2_late（34-49），以及你保存的任何预设。加载其中之一会设置曲线和已命名的滑块。Custom 保留你拖动的结果。"
+      },
+      "edit_mode": {
+        "tooltip": "smooth = 拖动一个块并混合相邻块。spike = 只移动一个块。"
+      },
+      "smooth_radius": {
+        "tooltip": "smooth 模式的邻域窗口（以块为单位，0 = 近似 spike）。"
+      },
+      "blocks_curve": {
+        "tooltip": "50 个比例的逗号列表（blocks.0. - blocks.49.）。0 = model1，1 = model2。拖动图表来设置。"
+      },
+      "video_in": {
+        "tooltip": "video_patch_proj。在第 0 块之前，把视频 latent 转成 token。"
+      },
+      "audio_in": {
+        "tooltip": "audio_patch_proj。在第 0 块之前，把声音 latent 转成 token。"
+      },
+      "text_in": {
+        "tooltip": "condition_proj。把 text encoder 的输出映射进模型（提示词的解读方式）。"
+      },
+      "text_refiner": {
+        "tooltip": "token_refiner。在第 0 块之前处理提示词的两个小块。"
+      },
+      "final_layer": {
+        "tooltip": "final_layer。视频和声音输出，位于第 49 块之后。"
+      },
+      "save_name": {
+        "tooltip": "web/h3_block_presets/ 下的文件名（不带扩展名）。"
+      },
+      "save_curve": {
+        "tooltip": "运行时，将 save_name.json 写入 web/h3_block_presets/。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "合并后的模型。"
+      },
+      "1": {
+        "tooltip": "合并了什么：精度、层数，以及对齐或保留原样的部分。"
+      }
+    }
+  },
   "LCLoRABake": {
     "description": "将最多 4 个 LoRA 烘焙进模型文件并另存为新模型，可选逐 block 曲线。支持 ComfyUI 能读取的所有 LoRA 格式。配方会写入文件中。",
     "inputs": {
@@ -1096,6 +1148,65 @@
       },
       "blocks_in": {
         "tooltip": "来自其他节点的 42 层曲线。接入后会取代预设和条形。"
+      },
+      "lora_c": {
+        "tooltip": "可选的第三个 LoRA,在每个 block 中都使用 strength_c(不走曲线)。"
+      },
+      "strength_c": {
+        "tooltip": "lora_c 的强度，每个块都相同。"
+      },
+      "lora_d": {
+        "tooltip": "可选的第四个 LoRA，在每个 block 都使用 strength_d（不走曲线）。"
+      },
+      "strength_d": {
+        "tooltip": "lora_d 的强度，每个块都相同。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "已应用合并 LoRA 的模型。"
+      },
+      "1": {
+        "tooltip": "合并后的 LoRA，供 LC LoRA Save 使用。"
+      }
+    }
+  },
+  "LCH3LoRAMerge": {
+    "display_name": "LC H3 LoRA Merge",
+    "description": "用逐块 A / B 曲线（sum、TIES 或 balanced）合并两到四个 MiniMax H3 LoRA，把结果应用到模型，并输出给 LC LoRA Save。热图显示 A 和 B 的占比、合并结果，以及 A 与 B 一致或冲突的地方。",
+    "inputs": {
+      "model": {
+        "tooltip": "MiniMax H3 模型。合并后的 LoRA 会应用到它上面，与 LoRA 加载器一样。"
+      },
+      "lora_a": {
+        "tooltip": "LoRA A,来自 models/loras。"
+      },
+      "lora_b": {
+        "tooltip": "LoRA B，来自 models/loras。"
+      },
+      "strength_a": {
+        "tooltip": "合并前 A 的强度，与 LoRA 加载器一样。先作用于每个块，再由条形分配。"
+      },
+      "strength_b": {
+        "tooltip": "合并前 B 的强度，与 LoRA 加载器一样。先作用于每个块，再由条形分配。"
+      },
+      "mix": {
+        "tooltip": "整个合并只用一个滑块，就像普通的模型合并：0 = 仅 LoRA A，1 = 仅 LoRA B。在 0.5 时各柱按设定值应用；趋向 0 时 B 处处淡出，趋向 1 时 A 淡出。"
+      },
+      "method": {
+        "tooltip": "sum = LoRA 精确相加（快）。ties = 保留每个 LoRA 最强的改动，丢弃互相冲突的部分：适用于冲突的 LoRA，例如两种风格或两个角色。较慢（对每个完整层都处理）。 balanced = 先把每个 LoRA 调到同样的强度，响的不会盖过弱的，合并结果和一个 LoRA 一样强，而不是叠加（快）。"
+      },
+      "preset": {
+        "tooltip": "每块：0 = 只用 A，0.5 = 两者全强度，1 = 只用 B。拖动图表会切换到 Custom。"
+      },
+      "blocks": {
+        "tooltip": "50 个块的数值，0（A）到 1（B）。在节点上拖动条形。"
+      },
+      "ties_density": {
+        "tooltip": "仅限 ties：每个 LoRA 保留的变化占比（最强的部分）。越低 = 只有最重要的变化保留下来。"
+      },
+      "blocks_in": {
+        "tooltip": "来自其他节点的 50 块曲线。接入后会取代预设和条形。"
       },
       "lora_c": {
         "tooltip": "可选的第三个 LoRA,在每个 block 中都使用 strength_c(不走曲线)。"

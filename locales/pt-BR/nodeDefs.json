@@ -765,6 +765,64 @@
       }
     }
   },
+  "LCH3LoRAMerge": {
+    "description": "Junta de dois a quatro LoRAs do MiniMax H3 com uma curva A / B por bloco (sum, TIES ou balanced), aplica o resultado ao modelo e entrega para o LC LoRA Save. Os mapas de calor mostram a parte de A e de B, o resultado do merge, e onde A e B concordam ou brigam.",
+    "inputs": {
+      "model": {
+        "tooltip": "Modelo MiniMax H3. A LoRA mesclada é aplicada nele, como num LoRA loader."
+      },
+      "lora_a": {
+        "tooltip": "LoRA A: a LoRA principal (corpo, estilo). Barras em 0 = só esta."
+      },
+      "lora_b": {
+        "tooltip": "LoRA B: aquela da qual você quer uma parte (um rosto, um visual). Barras em 1 = só esta."
+      },
+      "strength_a": {
+        "tooltip": "Força do A antes do merge, como num LoRA loader. Vale em todos os blocos, depois as barras dividem."
+      },
+      "strength_b": {
+        "tooltip": "Força do B antes do merge, como num LoRA loader. Vale em todos os blocos, depois as barras dividem."
+      },
+      "mix": {
+        "tooltip": "Um slider para o merge inteiro. 0.5 = as barras como estão. Perto de 0 apaga o B em tudo (0.25 = A inteiro, B pela metade), perto de 1 apaga o A."
+      },
+      "method": {
+        "tooltip": "sum: as duas somadas, exatamente. Mesma imagem de dois loaders de LoRA. Comece por aqui.\nbalanced: cada LoRA levada ao mesmo tamanho primeiro, para uma barulhenta não abafar uma quieta. Use quando as duas juntas passam do ponto.\nties: mantém as mudanças mais fortes de cada LoRA e descarta as que brigam. Para dois estilos ou dois personagens que se chocam. Mais lento."
+      },
+      "preset": {
+        "tooltip": "Por bloco: 0 = só A, 0.5 = os dois em força total, 1 = só B. Arrastar o gráfico muda para Custom."
+      },
+      "blocks": {
+        "tooltip": "50 valores de bloco, 0 (A) a 1 (B). Arraste as barras no nó."
+      },
+      "ties_density": {
+        "tooltip": "Só ties: quanto de cada LoRA sobrevive (as mudanças mais fortes). 0.5 é um bom começo. Mais baixo = só as mudanças mais importantes."
+      },
+      "blocks_in": {
+        "tooltip": "Uma curva de 50 blocos vinda de outro nó. Quando ligada, substitui o preset e as barras."
+      },
+      "lora_c": {
+        "tooltip": "Terceira LoRA opcional em strength_c em todos os blocos, fora das barras. Boa para uma LoRA de detalhe ou de luz."
+      },
+      "strength_c": {
+        "tooltip": "A força da lora_c, igual em todo bloco."
+      },
+      "lora_d": {
+        "tooltip": "Quarta LoRA opcional com strength_d em todo bloco, fora das barras."
+      },
+      "strength_d": {
+        "tooltip": "A força da lora_d, igual em todo bloco."
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "O modelo com a LoRA mesclada aplicada."
+      },
+      "1": {
+        "tooltip": "A LoRA mesclada, para o LC LoRA Save."
+      }
+    }
+  },
   "LCAnimaBlockMergeAdvanced": {
     "description": "Merge de Anima com uma curva de ratio por bloco arrastável nos 28 blocos, mais sliders para as partes nomeadas fora deles (x embedder, timestep embedder e norm, LLM adapter, final layer). Reaproveita o próprio ModelMergeBlocks do ComfyUI. Save grava web/anima_block_presets/<name>.json.",
     "inputs": {
@@ -856,6 +914,58 @@
       },
       "save_curve": {
         "tooltip": "Ao rodar, grava save_name.json em web/moss_block_presets/."
+      }
+    }
+  },
+  "LCH3BlockMergeAdvanced": {
+    "description": "Merge de MiniMax H3 com uma curva de proporção por bloco arrastável nos 50 blocos, mais sliders para as partes nomeadas fora deles (entrada de vídeo, entrada de áudio, entrada do prompt, refiner do prompt, camada final). Mistura precisões, inclusive bf16 com int8, e alinha as camadas de timestep de arquivos pruned. Salve com o LC Diffusion Model Save.",
+    "inputs": {
+      "model1": {
+        "tooltip": "Lado da proporção 0. Qualquer precisão: bf16, fp8, int8 ou GGUF."
+      },
+      "model2": {
+        "tooltip": "Lado da proporção 1. Qualquer precisão. Junte pruned com pruned e full com full."
+      },
+      "preset": {
+        "tooltip": "Incluídos: 50_50, model2_early (blocos 0-16 do model2), model2_middle (17-33), model2_late (34-49), mais qualquer um que você salvar. Carregar um define a curva e os sliders nomeados. Custom mantém o que você arrastou."
+      },
+      "edit_mode": {
+        "tooltip": "smooth = arrasta um bloco e mistura os vizinhos. spike = move só um bloco."
+      },
+      "smooth_radius": {
+        "tooltip": "Janela de vizinhos (em blocos) para o modo smooth (0 = tipo pico)."
+      },
+      "blocks_curve": {
+        "tooltip": "Lista com 50 proporções separadas por vírgula (blocks.0. - blocks.49.). 0 = model1, 1 = model2. Arraste o gráfico para definir."
+      },
+      "video_in": {
+        "tooltip": "video_patch_proj. Transforma o latent do vídeo em tokens, antes do bloco 0."
+      },
+      "audio_in": {
+        "tooltip": "audio_patch_proj. Transforma o latent do som em tokens, antes do bloco 0."
+      },
+      "text_in": {
+        "tooltip": "condition_proj. Leva a saída do text encoder para dentro do modelo (como o prompt é lido)."
+      },
+      "text_refiner": {
+        "tooltip": "token_refiner. Dois blocos pequenos que trabalham no prompt antes do bloco 0."
+      },
+      "final_layer": {
+        "tooltip": "final_layer. Saída de vídeo e som, depois do bloco 49."
+      },
+      "save_name": {
+        "tooltip": "Nome do arquivo em web/h3_block_presets/ (sem extensão)."
+      },
+      "save_curve": {
+        "tooltip": "Ao rodar, grava save_name.json em web/h3_block_presets/."
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "O modelo mesclado."
+      },
+      "1": {
+        "tooltip": "O que foi mesclado: precisões, número de camadas, e o que foi alinhado ou mantido como estava."
       }
     }
   },

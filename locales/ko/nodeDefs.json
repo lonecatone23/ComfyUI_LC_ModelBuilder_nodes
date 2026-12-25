@@ -587,6 +587,58 @@
       }
     }
   },
+  "LCH3BlockMergeAdvanced": {
+    "description": "50개 블록에 걸친 드래그 가능한 블록별 비율 곡선과, 그 밖의 이름 붙은 부분(영상 입력, 소리 입력, 프롬프트 입력, 프롬프트 refiner, 최종 레이어)용 슬라이더가 있는 MiniMax H3 병합. bf16과 int8을 포함해 정밀도가 다른 모델을 섞을 수 있고, pruned 파일의 timestep 레이어도 맞춰 줍니다. LC Diffusion Model Save로 저장하세요.",
+    "inputs": {
+      "model1": {
+        "tooltip": "비율 0 쪽. 어떤 정밀도든 됩니다: bf16, fp8, int8, GGUF."
+      },
+      "model2": {
+        "tooltip": "비율 1 쪽. 어떤 정밀도든 됩니다. pruned는 pruned끼리, full은 full끼리 병합하세요."
+      },
+      "preset": {
+        "tooltip": "기본 제공: 50_50, model2_early(model2의 블록 0-16), model2_middle(17-33), model2_late(34-49), 그리고 직접 저장한 것. 하나를 불러오면 곡선과 이름 붙은 슬라이더가 설정됩니다. Custom은 드래그한 값을 유지합니다."
+      },
+      "edit_mode": {
+        "tooltip": "smooth = 한 블록을 드래그하면 이웃 블록과 섞임. spike = 한 블록만 움직임."
+      },
+      "smooth_radius": {
+        "tooltip": "smooth 모드의 이웃 창(블록 수). 0 = spike에 가까움."
+      },
+      "blocks_curve": {
+        "tooltip": "50개 비율의 쉼표 목록(blocks.0. - blocks.49.). 0 = model1, 1 = model2. 그래프를 드래그해 설정하세요."
+      },
+      "video_in": {
+        "tooltip": "video_patch_proj. 블록 0 전에 영상 latent를 토큰으로 바꿉니다."
+      },
+      "audio_in": {
+        "tooltip": "audio_patch_proj. 블록 0 전에 소리 latent를 토큰으로 바꿉니다."
+      },
+      "text_in": {
+        "tooltip": "condition_proj. text encoder의 출력을 모델에 연결합니다(프롬프트를 읽는 방식)."
+      },
+      "text_refiner": {
+        "tooltip": "token_refiner. 블록 0 전에 프롬프트를 다루는 작은 블록 2개입니다."
+      },
+      "final_layer": {
+        "tooltip": "final_layer. 블록 49 이후의 영상과 소리 출력입니다."
+      },
+      "save_name": {
+        "tooltip": "web/h3_block_presets/ 아래의 파일 이름(확장자 없음)."
+      },
+      "save_curve": {
+        "tooltip": "실행 시 save_name.json을 web/h3_block_presets/에 기록합니다."
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "병합한 모델."
+      },
+      "1": {
+        "tooltip": "병합한 내용: 정밀도, 레이어 수, 맞춘 것이나 그대로 둔 것."
+      }
+    }
+  },
   "LCLoRABake": {
     "description": "LoRA를 최대 4개까지 모델 파일에 bake해 새 모델로 저장하며, 선택적으로 블록별 곡선을 쓸 수 있습니다. ComfyUI가 읽는 모든 LoRA 형식을 지원합니다. 레시피는 파일에 기록됩니다.",
     "inputs": {
@@ -1096,6 +1148,65 @@
       },
       "blocks_in": {
         "tooltip": "다른 노드의 42레이어 곡선. 연결하면 프리셋과 막대를 대신합니다."
+      },
+      "lora_c": {
+        "tooltip": "선택적 세 번째 LoRA로, 모든 블록에 strength_c로 적용됩니다(커브와 무관)."
+      },
+      "strength_c": {
+        "tooltip": "lora_c의 강도. 모든 블록에서 같습니다."
+      },
+      "lora_d": {
+        "tooltip": "선택적 네 번째 LoRA로, 모든 블록에 strength_d로 적용됩니다(커브와 무관)."
+      },
+      "strength_d": {
+        "tooltip": "lora_d의 강도. 모든 블록에서 같습니다."
+      }
+    },
+    "outputs": {
+      "0": {
+        "tooltip": "병합된 LoRA가 적용된 모델."
+      },
+      "1": {
+        "tooltip": "병합된 LoRA로, LC LoRA Save용."
+      }
+    }
+  },
+  "LCH3LoRAMerge": {
+    "display_name": "LC H3 LoRA Merge",
+    "description": "MiniMax H3 LoRA 2~4개를 블록별 A / B 곡선(sum, TIES, balanced)으로 병합해 모델에 적용하고 LC LoRA Save용으로 출력합니다. 히트맵에 A와 B의 비중, 병합 결과, A와 B가 일치하거나 충돌하는 곳이 표시됩니다.",
+    "inputs": {
+      "model": {
+        "tooltip": "MiniMax H3 모델. LoRA 로더처럼 병합한 LoRA가 적용됩니다."
+      },
+      "lora_a": {
+        "tooltip": "models/loras의 LoRA A."
+      },
+      "lora_b": {
+        "tooltip": "models/loras의 LoRA B."
+      },
+      "strength_a": {
+        "tooltip": "병합 전 A의 강도. LoRA 로더와 같습니다. 모든 블록에 적용된 뒤 막대로 나눕니다."
+      },
+      "strength_b": {
+        "tooltip": "병합 전 B의 강도. LoRA 로더와 같습니다. 모든 블록에 적용된 뒤 막대로 나눕니다."
+      },
+      "mix": {
+        "tooltip": "일반 모델 병합처럼 병합 전체를 조절하는 슬라이더 하나: 0 = LoRA A만, 1 = LoRA B만. 0.5에서는 막대가 설정한 그대로 적용되고, 0 쪽으로 갈수록 B가 모든 곳에서 약해지며, 1 쪽으로 갈수록 A가 약해집니다."
+      },
+      "method": {
+        "tooltip": "sum = LoRA를 정확히 더합니다(빠름). ties = 각 LoRA의 가장 강한 변화는 유지하고 서로 충돌하는 변화는 버립니다. 스타일 두 개나 캐릭터 두 개처럼 충돌하는 LoRA용. 더 느립니다(모든 전체 레이어에서 작동). balanced = 먼저 각 LoRA를 같은 세기로 맞추므로 강한 LoRA가 약한 LoRA를 묻어 버리지 않고, 병합 결과는 겹쳐 쌓이지 않고 LoRA 하나만큼의 세기가 됩니다(빠름)."
+      },
+      "preset": {
+        "tooltip": "블록별: 0 = A만, 0.5 = 둘 다 최대 강도, 1 = B만. 그래프를 드래그하면 Custom으로 바뀝니다."
+      },
+      "blocks": {
+        "tooltip": "50개 블록 값, 0(A)~1(B). 노드의 막대를 드래그하세요."
+      },
+      "ties_density": {
+        "tooltip": "ties 전용: 각 LoRA 변화 중 유지되는 비율(가장 강한 것). 낮을수록 가장 중요한 변화만 남습니다."
+      },
+      "blocks_in": {
+        "tooltip": "다른 노드의 50블록 곡선. 연결하면 프리셋과 막대를 대신합니다."
       },
       "lora_c": {
         "tooltip": "선택적 세 번째 LoRA로, 모든 블록에 strength_c로 적용됩니다(커브와 무관)."

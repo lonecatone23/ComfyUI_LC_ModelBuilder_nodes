@@ -35,9 +35,16 @@ const CFGS = {
         roots: ["/extensions/ComfyUI_LC_ModelBuilder_nodes/moss_block_presets/", "/extensions/comfyui_lc_modelbuilder_nodes/moss_block_presets/"],
         builtins: ["50_50", "model2_early", "model2_look", "model2_late"],
     },
+    LCH3BlockMergeAdvanced: {
+        title: "LC H3 Block Merge Advanced",
+        blocks: 50,
+        named: ["video_in", "audio_in", "text_in", "text_refiner", "final_layer"],
+        roots: ["/extensions/ComfyUI_LC_ModelBuilder_nodes/h3_block_presets/", "/extensions/comfyui_lc_modelbuilder_nodes/h3_block_presets/"],
+        builtins: ["50_50", "model2_early", "model2_middle", "model2_late"],
+    },
 };
 
-// Blocks on the curve for this node (Krea 2 and Anima 28, MOSS Image 42)
+// Blocks on the curve for this node (Krea 2 and Anima 28, MOSS Image 42, MiniMax H3 50)
 function numBlocks(node) {
     return CFGS[node?.comfyClass || node?.type]?.blocks || NUM_BLOCKS;
 }
@@ -111,6 +118,84 @@ function blockVals(node) {
     }
     return vals;
 }
+
+// Nodes 2.0 never calls onDrawForeground: there the same graph is drawn on its own canvas widget (added only in that mode)
+const vueOn = () => !!window.LiteGraph?.vueNodesMode;
+const CURVE_H = 190;
+
+function syncCurveCanvas(node) {
+    const has = (node.widgets || []).findIndex((w) => w.name === "lc_curve_canvas");
+    if (!vueOn()) {
+        if (has >= 0) {
+            node._lcCv = null;
+            node.widgets[has].onRemove?.();
+            node.widgets.splice(has, 1);
+            node.setDirtyCanvas(true, true);
+        }
+        return;
+    }
+    if (has >= 0 || !node.addDOMWidget) return;
+    const cv = document.createElement("canvas");
+    cv.style.cssText = `width:100%;height:${CURVE_H}px;display:block;cursor:crosshair;touch-action:none`;
+    const w = node.addDOMWidget("lc_curve_canvas", "lc_curve_canvas", cv, {
+        serialize: false,
+        getMinHeight: () => CURVE_H,
+        getMaxHeight: () => CURVE_H,
+    });
+    if (w) w.serialize = false;
+    node._lcCv = cv;
+    const paint = () => {
+        if (node._lcCv !== cv) return;
+        const cw = cv.clientWidth;
+        if (!cw) return;
+        const k = window.devicePixelRatio || 1;
+        cv.width = Math.round(cw * k);
+        cv.height = Math.round(CURVE_H * k);
+        const ctx = cv.getContext("2d");
+        ctx.setTransform(k, 0, 0, k, 0, 0);
+        node.lcDrawCurve(ctx);
+    };
+    // every change to the curve already asks for a redraw: repaint this canvas with it
+    if (!node._lcDirtyHook) {
+        node._lcDirtyHook = true;
+        const dirty = node.setDirtyCanvas;
+        node.setDirtyCanvas = function () {
+            this._lcPaint?.();
+            return dirty?.apply(this, arguments);
+        };
+    }
+    node._lcPaint = () => requestAnimationFrame(paint);
+    const at = (e) => {
+        const r = cv.getBoundingClientRect();
+        const k = (cv.clientWidth || r.width) / r.width; // canvas zoom
+        return [(e.clientX - r.left) * k, (e.clientY - r.top) * k];
+    };
+    cv.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 || !node.lcCurveDown(at(e))) return;
+        e.stopPropagation();
+        e.preventDefault();
+        try { cv.setPointerCapture(e.pointerId); } catch (err) { /* the drag still works over the graph */ }
+        node.setDirtyCanvas(true, true);
+    });
+    cv.addEventListener("pointermove", (e) => {
+        if (node.lcDrag >= 0) e.stopPropagation();
+        node.lcCurveMove(e, at(e));
+    });
+    cv.addEventListener("pointerleave", () => node.lcClearHoverSoon());
+    new ResizeObserver(node._lcPaint).observe(cv);
+}
+
+// the mode can be switched while a workflow is open
+let lastVue = null;
+setInterval(() => {
+    if (vueOn() === lastVue) return;
+    lastVue = vueOn();
+    const walk = (g) => (g?._nodes || g?.nodes || []).forEach((n) => {
+        if (CFGS[n.comfyClass || n.type]) syncCurveCanvas(n);
+        if (n.subgraph) walk(n.subgraph);
+    });
+    walk(app.rootGraph || app.graph);
+}, 1000);
 
 app.registerExtension({
     name: "LCModelBuilder.Krea2BlockMerge",
@@ -233,15 +318,17 @@ app.registerExtension({
                     } catch (e) { /* next root */ }
                 }
             })();
+            syncCurveCanvas(this);
         };
 
         const GRAPH_H = 160;
         const _computeSize = nodeType.prototype.computeSize;
         nodeType.prototype.computeSize = function () {
             const base = _computeSize ? _computeSize.apply(this, arguments) : [320, 260];
-            return [Math.max(320, base[0] || 320), (base[1] || 260) + GRAPH_H + 22];
+            return [Math.max(320, base[0] || 320), (base[1] || 260) + (this._lcCv ? 0 : GRAPH_H + 22)];
         };
         nodeType.prototype.lcGraphRect = function () {
+            if (this._lcCv) return { x: 28, y: 18, w: Math.max(40, (this._lcCv.clientWidth || 300) - 40), h: CURVE_H - 28 };
             const ws = this.widgets || [];
             let top = LiteGraph.NODE_TITLE_HEIGHT + 8;
             for (let i = 0; i < ws.length; i++) {
@@ -274,6 +361,9 @@ app.registerExtension({
             }, 150);
         };
         nodeType.prototype.onMouseDown = function (e, pos) {
+            return this._lcCv ? false : this.lcCurveDown(pos);
+        };
+        nodeType.prototype.lcCurveDown = function (pos) {
             const r = this.lcGraphRect();
             if (pos[0] < r.x || pos[0] > r.x + r.w || pos[1] < r.y || pos[1] > r.y + r.h) return false;
             const vals = blockVals(this);
@@ -295,6 +385,9 @@ app.registerExtension({
             return true;
         };
         nodeType.prototype.onMouseMove = function (e, pos) {
+            return this._lcCv ? false : this.lcCurveMove(e, pos);
+        };
+        nodeType.prototype.lcCurveMove = function (e, pos) {
             const r = this.lcGraphRect();
             const inside = pos[0] >= r.x && pos[0] <= r.x + r.w && pos[1] >= r.y && pos[1] <= r.y + r.h;
 
@@ -344,7 +437,10 @@ app.registerExtension({
         const onDrawFg = nodeType.prototype.onDrawForeground;
         nodeType.prototype.onDrawForeground = function (ctx) {
             if (onDrawFg) onDrawFg.apply(this, arguments);
-            if (this.flags && this.flags.collapsed) return;
+            if (this._lcCv || (this.flags && this.flags.collapsed)) return;
+            this.lcDrawCurve(ctx);
+        };
+        nodeType.prototype.lcDrawCurve = function (ctx) {
             const r = this.lcGraphRect();
             const vals = blockVals(this);
             if (vals.length < 2) return;

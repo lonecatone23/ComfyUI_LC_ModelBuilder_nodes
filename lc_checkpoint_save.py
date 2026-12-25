@@ -26,6 +26,7 @@ Two per-node controls core's stock node doesn't offer:
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 
@@ -35,6 +36,25 @@ import comfy.sd
 import comfy.model_base
 import comfy.model_sampling
 import folder_paths
+
+
+@contextlib.contextmanager
+def _whole_number_weights():
+    """Core wraps every piece of a quantized weight in a Parameter that asks for gradients, which torch refuses for whole
+    numbers, so saving an int8 model stops with "Only Tensors of floating point ... can require gradients"."""
+    import comfy.model_patcher
+
+    piece = getattr(comfy.model_patcher, "LazyCastingParamPiece", None)
+    if piece is None or "__new__" not in vars(piece):  # another ComfyUI version
+        yield
+        return
+    original = vars(piece)["__new__"]  # the object itself, so ComfyUI gets back exactly what it had
+    piece.__new__ = staticmethod(lambda cls, caster, state_dict_key, tensor: torch.nn.Parameter.__new__(
+        cls, tensor, requires_grad=False))
+    try:
+        yield
+    finally:
+        piece.__new__ = original
 
 
 def save_checkpoint(output_path, model, clip=None, vae=None, metadata=None, extra_keys=None):
@@ -55,7 +75,7 @@ def save_checkpoint(output_path, model, clip=None, vae=None, metadata=None, extr
 
     comfy.utils.save_torch_file = save_torch_file
     try:
-        with random_rounding_for_save():  # merged / LoRA-patched bf16 weights keep small changes
+        with _whole_number_weights(), random_rounding_for_save():  # merged / LoRA-patched bf16 weights keep small changes
             comfy.sd.save_checkpoint(output_path, model, clip, vae, metadata=metadata, extra_keys=extra_keys or {})
     finally:
         comfy.utils.save_torch_file = original
