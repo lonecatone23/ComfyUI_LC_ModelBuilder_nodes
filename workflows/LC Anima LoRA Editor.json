@@ -1,7 +1,7 @@
 {
   "id": "072674d5-48f1-4b43-816e-e47f312cdeed",
   "revision": 0,
-  "last_node_id": 17,
+  "last_node_id": 18,
   "last_link_id": 21,
   "nodes": [
     {
@@ -1099,6 +1099,42 @@
           "version": "7.8"
         }
       }
+    },
+    {
+      "id": 18,
+      "type": "LCTimer",
+      "pos": [
+        1630,
+        680
+      ],
+      "size": [
+        320,
+        220
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "cnr_id": "ComfyUI_LC123_nodes",
+        "ver": "3b36f64c",
+        "Node name for S&R": "LCTimer",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.8"
+        },
+        "lc_runs": []
+      },
+      "widgets_values": [
+        ""
+      ],
+      "widgets_values_named": {
+        "lc_rt": ""
+      },
+      "color": "#000000",
+      "bgcolor": "#000000"
     }
   ],
   "links": [

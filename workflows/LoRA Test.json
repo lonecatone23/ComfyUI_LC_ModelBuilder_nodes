@@ -1,7 +1,7 @@
 {
   "id": "a46cc4e4-2c6c-42d6-addd-fca889e23e16",
   "revision": 0,
-  "last_node_id": 71,
+  "last_node_id": 72,
   "last_link_id": 145,
   "nodes": [
     {
@@ -194,7 +194,7 @@
     },
     {
       "id": 22,
-      "type": "Image Comparer (rgthree)",
+      "type": "LCBatchImageComparer",
       "pos": [
         -160,
         -2570
@@ -208,70 +208,40 @@
       "mode": 0,
       "inputs": [
         {
-          "dir": 3,
           "label": "Model 1",
+          "localized_name": "image_a",
           "name": "image_a",
+          "shape": 7,
           "type": "IMAGE",
           "link": 34
         },
         {
-          "dir": 3,
           "label": "Model 2",
+          "localized_name": "image_b",
           "name": "image_b",
+          "shape": 7,
           "type": "IMAGE",
           "link": 35
         }
       ],
       "outputs": [
         {
-          "dir": 4,
+          "localized_name": "images",
           "name": "images",
-          "shape": 3,
           "type": "IMAGE",
           "links": null
         }
       ],
       "properties": {
-        "cnr_id": "rgthree-comfy",
-        "ver": "27b4f4cdcf3b127c29d5d8135ac1536ecbd4c383",
-        "comparer_mode": "Slide",
+        "cnr_id": "ComfyUI_LC123_nodes",
+        "ver": "3b36f64c",
+        "Node name for S&R": "LCBatchImageComparer",
         "ue_properties": {
           "widget_ue_connectable": {},
           "input_ue_unconnectable": {},
           "version": "7.8"
-        }
-      },
-      "widgets_values": [
-        [
-          {
-            "name": "A",
-            "selected": true,
-            "url": "/api/view?filename=rgthree.compare._temp_hkpnh_00011_.png&type=temp&subfolder=&rand=0.749853163054889"
-          },
-          {
-            "name": "B",
-            "selected": true,
-            "url": "/api/view?filename=rgthree.compare._temp_hkpnh_00012_.png&type=temp&subfolder=&rand=0.10712606526773727"
-          }
-        ]
-      ],
-      "widgets_values_named": {
-        "rgthree_comparer": {
-          "images": [
-            {
-              "name": "A",
-              "selected": true,
-              "url": "/api/view?filename=rgthree.compare._temp_hkpnh_00011_.png&type=temp&subfolder=&rand=0.749853163054889",
-              "img": {}
-            },
-            {
-              "name": "B",
-              "selected": true,
-              "url": "/api/view?filename=rgthree.compare._temp_hkpnh_00012_.png&type=temp&subfolder=&rand=0.10712606526773727",
-              "img": {}
-            }
-          ]
-        }
+        },
+        "comparer_mode": "Slide"
       },
       "color": "#233",
       "bgcolor": "#355"
@@ -1889,6 +1859,42 @@
       },
       "color": "#5a4a1a",
       "bgcolor": "#5a4a1a"
+    },
+    {
+      "id": 72,
+      "type": "LCTimer",
+      "pos": [
+        -3620,
+        -2080
+      ],
+      "size": [
+        290,
+        220
+      ],
+      "flags": {},
+      "order": 26,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "cnr_id": "ComfyUI_LC123_nodes",
+        "ver": "3b36f64c",
+        "Node name for S&R": "LCTimer",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.8"
+        },
+        "lc_runs": []
+      },
+      "widgets_values": [
+        ""
+      ],
+      "widgets_values_named": {
+        "lc_rt": ""
+      },
+      "color": "#000000",
+      "bgcolor": "#000000"
     }
   ],
   "links": [

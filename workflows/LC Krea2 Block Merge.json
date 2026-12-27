@@ -1,7 +1,7 @@
 {
   "id": "40724da7-eaab-40b7-b22d-093a9132ae71",
   "revision": 0,
-  "last_node_id": 37,
+  "last_node_id": 38,
   "last_link_id": 31,
   "nodes": [
     {
@@ -18,8 +18,6 @@
       "flags": {},
       "order": 0,
       "mode": 0,
-      "inputs": [],
-      "outputs": [],
       "properties": {
         "text": "Lonecat's",
         "font": "Georgia",
@@ -50,6 +48,8 @@
           "version": "7.8"
         }
       },
+      "inputs": [],
+      "outputs": [],
       "color": "#fff0",
       "bgcolor": "#fff0"
     },
@@ -67,8 +67,6 @@
       "flags": {},
       "order": 1,
       "mode": 0,
-      "inputs": [],
-      "outputs": [],
       "properties": {
         "text": "Block Merge",
         "font": "Permanent Marker",
@@ -99,6 +97,8 @@
           "version": "7.8"
         }
       },
+      "inputs": [],
+      "outputs": [],
       "color": "#fff0",
       "bgcolor": "#fff0"
     },
@@ -116,8 +116,6 @@
       "flags": {},
       "order": 2,
       "mode": 0,
-      "inputs": [],
-      "outputs": [],
       "properties": {
         "imgW": 212.1,
         "imgH": 212.1,
@@ -140,6 +138,8 @@
           "input_ue_unconnectable": {}
         }
       },
+      "inputs": [],
+      "outputs": [],
       "widgets_values": [
         "{\"filename\":\"Logo no background_00001_.png\",\"subfolder\":\"\"}"
       ],
@@ -153,8 +153,8 @@
       "id": 4,
       "type": "LCLabel",
       "pos": [
-        -660,
-        30
+        -620,
+        10
       ],
       "size": [
         197,
@@ -163,8 +163,6 @@
       "flags": {},
       "order": 3,
       "mode": 0,
-      "inputs": [],
-      "outputs": [],
       "properties": {
         "text": "Notes ✍️:",
         "font": "Lobster",
@@ -195,6 +193,8 @@
           "version": "7.8"
         }
       },
+      "inputs": [],
+      "outputs": [],
       "color": "#fff0",
       "bgcolor": "#fff0"
     },
@@ -202,8 +202,8 @@
       "id": 5,
       "type": "LCLabel",
       "pos": [
-        -450,
-        30
+        -410,
+        10
       ],
       "size": [
         242,
@@ -212,8 +212,6 @@
       "flags": {},
       "order": 4,
       "mode": 0,
-      "inputs": [],
-      "outputs": [],
       "properties": {
         "text": "Start Here",
         "font": "Abril Fatface",
@@ -244,6 +242,8 @@
           "version": "7.8"
         }
       },
+      "inputs": [],
+      "outputs": [],
       "color": "#fff0",
       "bgcolor": "#fff0"
     },
@@ -251,19 +251,16 @@
       "id": 6,
       "type": "LCNote",
       "pos": [
-        -660,
-        130
+        -620,
+        110
       ],
       "size": [
         610,
-        1160
+        1270
       ],
       "flags": {},
       "order": 5,
       "mode": 0,
-      "inputs": [],
-      "outputs": [],
-      "title": "Notes: Start Here",
       "properties": {
         "lc_note": {
           "source": "en",
@@ -306,6 +303,9 @@
           "input_ue_unconnectable": {}
         }
       },
+      "inputs": [],
+      "outputs": [],
+      "title": "Notes: Start Here",
       "widgets_values": [
         "English ✏️",
         "#   Instructions\n\n---\n\n@[card: Follow me](https://civitai.com/user/lonecatone23)\n\n@[card: Follow me](https://www.instagram.com/synth.studio.models/)\n\n@[card: Get my stuff here](https://github.com/lonecatone23)\n\n@[card: Get my models here](https://huggingface.co/Lonecatone23)\n\n\n@[card: Buy me a ☕](https://ko-fi.com/lonecatone)\n\n### This is many hours of work. If you enjoy it, please 👍 like, 💬 comment, and feel free to ⚡ tip 😉\n\n---\n\n### ✋ Missing or red nodes? Update my packs directly\n\nComfyUI Manager is typically **days behind** my GitHub, so its \"latest\" may be too old for this workflow.\n\n- Click **Get my stuff here** above to find the pack\n- Open that pack's folder in `ComfyUI/custom_nodes/` and look for a `.git` folder (it may be hidden)\n- **There is a .git folder:** open a terminal in the pack's folder and run `git pull`\n- **No .git folder:** Manager installed it as a plain download, and `git pull` would update ComfyUI instead of the pack\n    - Move the pack's folder out of `custom_nodes`\n    - Open a terminal in `custom_nodes` and run `git clone` with the pack's GitHub link\n- Restart ComfyUI, then press **Ctrl+Shift+R** in the browser\n\n---\n\n\n## What is it?\n\n- Merges two Krea 2 models block by block, then lets you push or pull parts of the result with the **Semantic Vector Tuner**. Same seed every run, so the only thing that changes the picture is you.\n- Drag the curve on **LC Krea2 Block Merge Advanced** and run again. Only the merge and the sampler rerun: the models and the prompt stay cached.\n- **Hold previous generation** keeps the last picture, so every run sits next to the one before it.\n- Saving is off by default. When you like a merge, turn on **enabled** in **💾 Save Model** and run once.\n\n## Model Links \n\nFor BF16 and NVFP4 variants, see [Comfy-Org/Krea-2](https://huggingface.co/Comfy-Org/Krea-2)\n\n\n**diffusion_models**\n\n- [krea2_turbo_bf16](https://huggingface.co/Comfy-Org/Krea-2/tree/main/diffusion_models)\n\n- [krea2_raw](https://huggingface.co/krea/Krea-2-Raw/resolve/main/raw.safetensors?download=true)\n\n\n- [Krealism](https://civitai.red/models/2786809/krealism)\n\n- [Animosity](https://civitai.red/models/2596298/animosity)\n\n\n**text_encoders**\n\n- [qwen3vl_4b_fp8_scaled.safetensors](https://huggingface.co/Comfy-Org/Krea-2/resolve/main/text_encoders/qwen3vl_4b_fp8_scaled.safetensors)\n\n**vae**\n\n- [qwen_image_vae.safetensors](https://huggingface.co/Comfy-Org/Krea-2/resolve/main/vae/qwen_image_vae.safetensors)\n\n\n**OOM errors & Tricks**\n\n- Two bf16 Krea 2 models are about 50 GB of RAM. Close other workflows before you run.\n- Lower the **batch_size** on the Aspect Ratio node.\n\n### File Storage Locations\n\n\n```\n📂 ComfyUI/\n├── 📂 models/\n│   ├── 📂 diffusion_models/\n│   │   └── both Krea 2 models (bf16)\n│   ├── 📂 text_encoders/\n│   │   └── qwen3vl_4b_fp8_scaled.safetensors\n│   ├── 📂 vae/\n│   │   └── qwen_image_vae.safetensors\n```"
@@ -321,19 +321,16 @@
       "id": 7,
       "type": "LCNote",
       "pos": [
-        -660,
-        1340
+        -620,
+        1430
       ],
       "size": [
         610,
-        260
+        530
       ],
       "flags": {},
       "order": 6,
       "mode": 0,
-      "inputs": [],
-      "outputs": [],
-      "title": "LC Settings ⚙️",
       "properties": {
         "lc_note": {
           "source": "en",
@@ -376,6 +373,9 @@
           "input_ue_unconnectable": {}
         }
       },
+      "inputs": [],
+      "outputs": [],
+      "title": "LC Settings ⚙️",
       "widgets_values": [
         "English ✏️",
         "# LC Settings ⚙️\n\n**Where are they?** Open **Settings** (the gear), then **LC Settings ⚙️**. The sections are **Align**, **Connections**, **Housekeeping**, **Notes**, **Optimization**, **Performance** and **Tooltips**, plus **Vision** when **LC Vision** is installed.\n\n- 💡 Missing a setting? Restart ComfyUI, then press **Ctrl+F5** so the browser loads the new files.\n\n---\n\n### 📐 Align\n\n**Align tool**\n- Default: **On**\n- The switch for the whole tool. Off = no **Align** button (the LC logo) in the top toolbar and none of the features below.\n- With it on, the **Align** button turns Align on or off **for the open workflow**: light gray with the red flame = on, dark gray with a gray flame = off.\n    - That on/off is saved in the workflow. Save it with Align on and it opens with Align on, even on a fresh ComfyUI.\n    - Every workflow tab keeps its own. Switch tabs and the tool follows that tab (on in one, off in the other, no mix-ups).\n    - Turning it on or off counts as a change to the workflow, so you get the unsaved dot.\n- Nodes snap to **Node lines**, groups snap to **Group lines**. A line lights up when you get close.\n- Works on the classic canvas and in **Nodes 2.0**.\n- **Snap distance** is ComfyUI's own **Snap to grid size** (Settings > Lite Graph > Canvas). Smaller grid = tighter snap. New lines land on that grid too.\n    - **Shift** while dragging hands the drag to ComfyUI's own grid snap (no line snap). With **Always snap to grid** on, a line snap still wins on the axis it caught.\n\n**Rulers**\n- Default: **On**\n- Rulers on the top and left edge while Align is on:\n    - **Left click** a ruler: adds a **Node line** (blue). Nodes snap to it.\n    - **Right click** a ruler: adds a **Group line** (orange). Groups snap to it.\n    - **LC Notes** snap to both, since a note can label a node or a group.\n    - Click a line's marker again to remove it. Drag a marker to move it.\n- Lines save with the workflow.\n\n**Line reveal distance (px)**\n- Default: **120**\n- Lines stay invisible until the cursor or whatever you drag gets this close.\n\n**Also snap to other nodes and groups**\n- Default: **Off**\n- On = also snap to other nodes' edges and centers (no line is shown for those).\n\n---\n\n### 🔌 Connections\n\n**Connection FX**\n- Default: **Off**\n- While you drag a wire, every socket it can plug into glows in its socket color.\n- Get close and rings pulse out of the socket. Closer = bigger and brighter.\n- **Connection FX reach (px):** how close the cursor has to be before the rings start. Default 160.\n- **Connection FX zoomed-out glow (%):** zoomed out, every valid socket glows brighter so you can find it. Default 60.\n- Classic canvas only. With **Nodes 2.0** on it stays out of the way.\n\n---\n\n### 🧹 Housekeeping\n\n**Delete nuisance folders**\n- Default: **Off**\n- Some packs make empty folders in **output** and **input** every time ComfyUI starts, used or not. On = they get removed once ComfyUI has loaded, and a message says which ones and which pack made them.\n- Only empty folders sitting right in **output** or **input**. Folders with files in them, LC folders and ComfyUI's own are never touched.\n- A pack makes its folder again the moment one of its nodes needs it.\n\n---\n\n### 🔬 Vision\n\n- Only there when **LC Vision** is installed.\n\n**Vision Assistant**\n- Default: **On**\n- The sidebar helper: snapshots, your library, the checkup, the chat and guided tours. Off removes the tab and stops its checks.\n\n**Hidden system report tips**\n- Tips you hid with **Hide these tips** in the checkup. **Show them again** brings them back. Problems are never hidden.\n\n**Hidden swaps and note conversions**\n- Node swaps and note conversions you hid with **Hide unticked** in the checkup. **Show them again** brings them back.\n\n**Vision Assistant chat model**\n- Default: **Auto** (leave it here). It picks the biggest model that fits your card and only loads it while you chat.\n- It unloads a minute after the last answer, or the moment you hit Run.\n- **Off** = no chat model at all. The checkup, snapshots and saved tours still work, with no VRAM.\n\n**Default n_ctx for new LC Vision Loaders**\n- Default: **8192**, the best pick for most people. Smaller saves memory. Saved workflows keep their own value.\n\n**Vision models**\n- What's on your drive, and a **Download** button for the models made for LC Vision.\n\n---\n\n### 📝 Notes\n\n**Requires LC Vision for translation**\n- Shows whether **LC Vision** is installed. Translating notes needs it.\n\n**Note language**\n- Default: **Same as ComfyUI**\n- The language LC Notes open in. A note without that translation shows its original text.\n\n**Translate all notes**\n- One click translates every **LC Note** in the open workflow (subgraphs too) into your **Note language**, one after another, then shows them in it.\n- Notes already written in that language, or with an up-to-date translation, are skipped. Out-of-date translations (⚠️) are redone.\n- Only LC Notes are touched. Other notes are left alone.\n- Needs **LC Vision** installed (nothing to wire).\n- ⚠️ Save the workflow afterwards to keep the translations.\n\n**Link cards**\n- Default: **On**\n- A line with just `@[card](https://…)` in an LC Note shows the page as a card: picture, site, title and description. `@[card: caption](https://…)` adds your own caption.\n- Put each card on a line of its own, with a blank line before and after it. Without the blank lines they stay plain links.\n- Double-click the note to edit: the cards step aside so you can change the `@[card](…)` text. They come back when you click away.\n- Wide pictures (banners) get a wider slot so they show whole.\n- ComfyUI reads each card's page once, and the picture loads from that site. Only public web addresses, never your own machine or network. Off = cards show as plain links.\n\n---\n\n### 🩺 Optimization\n\n**Fast cancel**\n- Default: **On**\n- Cancel stops a run in a fraction of a second instead of finishing the step first (heavy models, USDU, video).\n- Works with every sampler, nothing to wire.\n\n**Free text encoder before sampling**\n- Default: **On**\n- When sampling starts, any big text encoder (1 GB or more) still in VRAM moves to RAM, so the model gets the whole card.\n- Biggest win on H3 and Krea 2. A new prompt reloads it from RAM in a second or two.\n\n**Comfy Optimization Report**\n- One button. It pans the canvas by itself for a few seconds, times what every pack in the open workflow draws and runs, and scans their files.\n- You get a list of what slows your canvas down, biggest first, sorted into:\n    - **That pack's own settings** (the exact setting name, where it lives and its current value)\n    - **LC optimization settings**\n    - **ComfyUI settings**\n    - **Sidebar tabs**\n    - **Required to function** (no setting, it is how that pack works)\n- Only node packs used in the open workflow are analyzed.\n- Every setting it suggests is checked against its current value:\n    - ⚠️ big gain · ✅ worthwhile gain · 💡 small gain\n    - ⚪ already set · ➖ does not apply · ℹ️ required, no setting for it\n- **Show last run:** the button at the top flips to the previous report. Each new run also shows what got faster and which fixes are done since last time.\n    - Only the last run is kept (it survives a refresh). Each run replaces it.\n- Nothing is changed. (Keep the mouse still while it runs.)\n- 💡 Also in the right-click menu on the empty canvas.\n\n**System & Model Optimization Report**\n- One button. It tests this machine in about 10 seconds: graphics card, VRAM, RAM, page file, drive speed, and which speed-ups really work here (Sage, Triton, Sol-Attn, Comfy Kitchen, fp8 / int8 / nvfp4, llama-cpp).\n- ⚠️ problem · 💡 worth changing · ✅ works · ℹ️ info · ➖ not installed\n- Then it tells you which model files suit this machine:\n    - **Recommended to install:** links to Sage, Triton, Comfy Kitchen etc. for this card when they're missing (links only, nothing is installed)\n    - **LC Vision model suggestion** (Quality / Optimal / Fast, with the context size to set)\n    - **When picking a model (includes custom models):** what to get for Quality, Optimal and Fast, a size guide, and what to avoid\n    - **Model recommendations:** exact files with download links for the tested base models, plus **All base models at a glance**\n- **Show last run** and **Copy report** work like the Comfy Optimization Report. It will not run while ComfyUI is generating.\n- Nothing is changed. (Also in the right-click menu on the empty canvas.)\n- 💡 The **LC Model Optimizer** nodes read this report: run it once and they load the right files and speed-ups for this machine. (With LC Vision installed, its Loader also puts a ★ on the model that suits your card.)\n\n**Node Pack Usage Report**\n- One button: **Scan my workflows folder**. It reads every saved workflow (subgraphs too) and shows which installed packs they actually use.\n- Lists the packs no workflow uses, the ones only one or two use, and nodes your workflows need that no installed pack has.\n- Nothing is changed or uninstalled.\n\n---\n\n### ⚡ Performance\n\nThese only change what you see on the canvas. Generation, VRAM, **Save Image** and every **IMAGE** output stay full resolution. (A lighter preview never means a lighter image.)\n\n| Setting | Default | What it does |\n|---|---|---|\n| **Half-resolution previews** | Off | Draws FX previews at half size. Less work while panning. |\n| **Clamp longest side** | Off | Shrinks on-node previews so the longest side fits **Max edge**. |\n| **Max edge (px)** | 768 | Only used when **Clamp longest side** is on. Range 256 to 2048. Try 512 on heavy graphs. |\n| **No preview when collapsed** | On | Collapsed FX nodes skip drawing their preview. |\n| **Hide FX on-node previews** | Off | Hides every LC image FX preview. |\n| **Recent colors** | On | Keeps your last 8 custom colors in the right-click **Colors** menu. Adds a Custom picker if Custom Scripts is not installed. |\n| **Skin Beauty full preview override** | On | **LC Skin Beauty** keeps a full-quality preview even with half-res or clamp on, so you can still zoom into skin. |\n| **LoRA loader info button** | On | Shows the ℹ button on each **LC LoRA Loader** row. Trigger words come from the LoRA file itself (no internet). Turn off to declutter. |\n| **Preview distance (px)** | 40 | Like node text, an on-node image switches off when you zoom out far enough that it is drawn smaller than this. Smaller previews switch off first. 0 = always draw. |\n\n**Never affected:** **LC Image Compare 🔎**, **LC Image Split 🖼️** and **LC Dynamic Overlay** keep their full preview and wipe no matter what (only **Preview distance** switches them off when zoomed far out).\n\n**Suggested setups**\n- **Normal use:** leave everything at default.\n- **Laggy graph:** turn on **Half-resolution previews** and **Clamp longest side** (Max edge 512). Keep **No preview when collapsed** on.\n- **Lightest canvas:** turn on **Hide FX on-node previews**. Use **Image Compare** or **Image Split** when you need to see a before/after.\n- 💡 Changes apply on the next redraw. Pan the canvas a little, no restart needed.\n\n---\n\n### 💬 Tooltips\n\n**Show tooltips below the cursor**\n- Default: **On**\n- Tooltips open below and to the right of the pointer, so they don't cover the widget you're adjusting. Off = ComfyUI's own placement (above the pointer).\n\n---\n\n\"True Nothing is. Permitted Everything is\"- Yoda Auditore, Assassin's Wars\n"
@@ -391,16 +391,26 @@
       "id": 9,
       "type": "UNETLoader",
       "pos": [
-        20,
+        30,
         70
       ],
       "size": [
-        330,
+        350,
         90
       ],
       "flags": {},
-      "order": 8,
+      "order": 7,
       "mode": 0,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.37.0",
+        "Node name for S&R": "UNETLoader",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.8"
+        }
+      },
       "inputs": [],
       "outputs": [
         {
@@ -413,16 +423,6 @@
         }
       ],
       "title": "Model 1 (0 side)",
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.37.0",
-        "Node name for S&R": "UNETLoader",
-        "ue_properties": {
-          "widget_ue_connectable": {},
-          "input_ue_unconnectable": {},
-          "version": "7.8"
-        }
-      },
       "widgets_values": [
         "Krea 2\\krea2_Turbo_Bf16.safetensors",
         "default"
@@ -438,16 +438,26 @@
       "id": 10,
       "type": "UNETLoader",
       "pos": [
-        20,
+        30,
         200
       ],
       "size": [
-        330,
+        350,
         90
       ],
       "flags": {},
-      "order": 9,
+      "order": 8,
       "mode": 0,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.37.0",
+        "Node name for S&R": "UNETLoader",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.8"
+        }
+      },
       "inputs": [],
       "outputs": [
         {
@@ -459,16 +469,6 @@
         }
       ],
       "title": "Model 2 (1 side)",
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.37.0",
-        "Node name for S&R": "UNETLoader",
-        "ue_properties": {
-          "widget_ue_connectable": {},
-          "input_ue_unconnectable": {},
-          "version": "7.8"
-        }
-      },
       "widgets_values": [
         "Krea 2\\Your models\\Krealism V3.1\\Krealism_V3.1_bf16.safetensors",
         "default"
@@ -484,26 +484,16 @@
       "id": 11,
       "type": "CLIPLoader",
       "pos": [
-        20,
+        30,
         330
       ],
       "size": [
-        330,
+        350,
         110
       ],
       "flags": {},
-      "order": 10,
+      "order": 9,
       "mode": 0,
-      "inputs": [],
-      "outputs": [
-        {
-          "name": "CLIP",
-          "type": "CLIP",
-          "links": [
-            9
-          ]
-        }
-      ],
       "properties": {
         "cnr_id": "comfy-core",
         "ver": "0.37.0",
@@ -514,6 +504,16 @@
           "version": "7.8"
         }
       },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            9
+          ]
+        }
+      ],
       "widgets_values": [
         "Qwen 3\\qwen3vl_4b_fp8_scaled.safetensors",
         "krea2",
@@ -531,26 +531,16 @@
       "id": 12,
       "type": "VAELoader",
       "pos": [
-        20,
+        30,
         480
       ],
       "size": [
-        330,
+        350,
         60
       ],
       "flags": {},
-      "order": 11,
+      "order": 10,
       "mode": 0,
-      "inputs": [],
-      "outputs": [
-        {
-          "name": "VAE",
-          "type": "VAE",
-          "links": [
-            21
-          ]
-        }
-      ],
       "properties": {
         "cnr_id": "comfy-core",
         "ver": "0.37.0",
@@ -561,6 +551,16 @@
           "version": "7.8"
         }
       },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            21
+          ]
+        }
+      ],
       "widgets_values": [
         "Qwen\\qwen_image_vae.safetensors"
       ],
@@ -574,19 +574,16 @@
       "id": 13,
       "type": "LCNote",
       "pos": [
-        20,
+        30,
         580
       ],
       "size": [
-        330,
-        300
+        350,
+        180
       ],
       "flags": {},
-      "order": 12,
+      "order": 11,
       "mode": 0,
-      "inputs": [],
-      "outputs": [],
-      "title": "Models 📂",
       "properties": {
         "lc_note": {
           "source": "en",
@@ -629,6 +626,9 @@
           "input_ue_unconnectable": {}
         }
       },
+      "inputs": [],
+      "outputs": [],
+      "title": "Models 📂",
       "widgets_values": [
         "English ✏️",
         "## Models 📂\n\n- **Model 1** is the 0 side of the merge curve, **Model 2** the 1 side.\n- Load both as **bf16**. Quantized files (fp8, int8, nvfp4) don't merge cleanly here: use **LC Model Merge (any precision)** for those, or quantize the result afterwards with **LC Model Quantize**.\n- Krea 2 only. Both models have to be Krea 2."
@@ -644,26 +644,16 @@
       "id": 14,
       "type": "LCPositive",
       "pos": [
-        420,
-        90
+        430,
+        70
       ],
       "size": [
         330,
         250
       ],
       "flags": {},
-      "order": 13,
+      "order": 12,
       "mode": 0,
-      "inputs": [],
-      "outputs": [
-        {
-          "name": "positive",
-          "type": "STRING",
-          "links": [
-            10
-          ]
-        }
-      ],
       "properties": {
         "cnr_id": "ComfyUI_LC123_nodes",
         "ver": "895938d9d166846797b813f56edb0ff8f713696a",
@@ -674,6 +664,16 @@
           "version": "7.8"
         }
       },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "positive",
+          "type": "STRING",
+          "links": [
+            10
+          ]
+        }
+      ],
       "widgets_values": [
         "A candid photo of a blonde woman in a parka with a big fur-lined hood, standing next to a window with raindrops on the glass, soft daylight."
       ],
@@ -687,16 +687,26 @@
       "id": 15,
       "type": "AspectRatioSimplifier",
       "pos": [
-        420,
-        390
+        430,
+        360
       ],
       "size": [
         330,
         450
       ],
       "flags": {},
-      "order": 14,
+      "order": 13,
       "mode": 0,
+      "properties": {
+        "cnr_id": "ComfyUI_LC123_nodes",
+        "ver": "895938d9d166846797b813f56edb0ff8f713696a",
+        "Node name for S&R": "AspectRatioSimplifier",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.8"
+        }
+      },
       "inputs": [
         {
           "name": "image",
@@ -750,16 +760,6 @@
           "links": []
         }
       ],
-      "properties": {
-        "cnr_id": "ComfyUI_LC123_nodes",
-        "ver": "895938d9d166846797b813f56edb0ff8f713696a",
-        "Node name for S&R": "AspectRatioSimplifier",
-        "ue_properties": {
-          "widget_ue_connectable": {},
-          "input_ue_unconnectable": {},
-          "version": "7.8"
-        }
-      },
       "widgets_values": [
         2048,
         false,
@@ -795,26 +795,16 @@
       "id": 16,
       "type": "LCSeed",
       "pos": [
-        420,
-        890
+        430,
+        850
       ],
       "size": [
         330,
         130
       ],
       "flags": {},
-      "order": 15,
+      "order": 14,
       "mode": 0,
-      "inputs": [],
-      "outputs": [
-        {
-          "name": "seed",
-          "type": "INT",
-          "links": [
-            14
-          ]
-        }
-      ],
       "properties": {
         "cnr_id": "ComfyUI_LC123_nodes",
         "ver": "895938d9d166846797b813f56edb0ff8f713696a",
@@ -828,6 +818,16 @@
           "version": "7.8"
         }
       },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "seed",
+          "type": "INT",
+          "links": [
+            14
+          ]
+        }
+      ],
       "widgets_values": [
         42,
         "",
@@ -847,16 +847,28 @@
       "id": 17,
       "type": "LCSamplerConfigureSimple",
       "pos": [
-        420,
-        1070
+        430,
+        1020
       ],
       "size": [
         330,
         280
       ],
       "flags": {},
-      "order": 16,
+      "order": 15,
       "mode": 0,
+      "properties": {
+        "cnr_id": "ComfyUI_LC123_nodes",
+        "ver": "895938d9d166846797b813f56edb0ff8f713696a",
+        "Node name for S&R": "LCSamplerConfigureSimple",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.8"
+        },
+        "lc_w": 330,
+        "lc_h": 280
+      },
       "inputs": [],
       "outputs": [
         {
@@ -900,18 +912,6 @@
           "links": []
         }
       ],
-      "properties": {
-        "cnr_id": "ComfyUI_LC123_nodes",
-        "ver": "895938d9d166846797b813f56edb0ff8f713696a",
-        "Node name for S&R": "LCSamplerConfigureSimple",
-        "ue_properties": {
-          "widget_ue_connectable": {},
-          "input_ue_unconnectable": {},
-          "version": "7.8"
-        },
-        "lc_w": 330,
-        "lc_h": 280
-      },
       "widgets_values": [
         8,
         4,
@@ -939,7 +939,7 @@
       "id": 18,
       "type": "LCKrea2BlockMergeAdvanced",
       "pos": [
-        820,
+        810,
         70
       ],
       "size": [
@@ -949,6 +949,16 @@
       "flags": {},
       "order": 23,
       "mode": 0,
+      "properties": {
+        "cnr_id": "ComfyUI_LC_ModelBuilder_nodes",
+        "ver": "65f63d895c16afa82017aac1b526e6b3ad980eeb",
+        "Node name for S&R": "LCKrea2BlockMergeAdvanced",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.8"
+        }
+      },
       "inputs": [
         {
           "name": "model1",
@@ -971,16 +981,6 @@
           ]
         }
       ],
-      "properties": {
-        "cnr_id": "ComfyUI_LC_ModelBuilder_nodes",
-        "ver": "65f63d895c16afa82017aac1b526e6b3ad980eeb",
-        "Node name for S&R": "LCKrea2BlockMergeAdvanced",
-        "ue_properties": {
-          "widget_ue_connectable": {},
-          "input_ue_unconnectable": {},
-          "version": "7.8"
-        }
-      },
       "widgets_values": [
         "50_50",
         "smooth",
@@ -1031,12 +1031,11 @@
         340,
         350
       ],
-      "flags": {},
-      "order": 17,
+      "flags": {
+        "collapsed": false
+      },
+      "order": 16,
       "mode": 0,
-      "inputs": [],
-      "outputs": [],
-      "title": "LC Krea2 Block Merge Advanced 🔀",
       "properties": {
         "lc_note": {
           "source": "en",
@@ -1079,6 +1078,9 @@
           "input_ue_unconnectable": {}
         }
       },
+      "inputs": [],
+      "outputs": [],
+      "title": "LC Krea2 Block Merge Advanced 🔀",
       "widgets_values": [
         "English ✏️",
         "## LC Krea2 Block Merge Advanced 🔀\n\n**What is it?**\n- A merge you can shape: one ratio per block across the 28 blocks, plus a slider for each of the 10 parts outside them (first, tmlp, txtmlp, tproj, the 5 txtfusion parts, last).\n- 0 = all Model 1, 1 = all Model 2, 0.5 = half and half.\n\n**Settings ⚙️**\n- **preset:** 9 built in (50_50, face_favor, detail_focus, style_favor, etc.). Loading one sets the curve and the 10 sliders. **Custom** keeps what you dragged.\n- **edit_mode:** smooth drags the neighbors along (**smooth_radius** blocks each side), spike moves one block.\n- **save_name** + **save_curve:** saves your curve as a preset on the next run, so it shows up in the list.\n- 💡 Change one region at a time and compare with **Hold previous generation**. Big jumps tell you nothing about which block did it."
@@ -1094,8 +1096,8 @@
       "id": 20,
       "type": "LCKrea2SemanticVectorTuner",
       "pos": [
-        820,
-        1170
+        810,
+        1150
       ],
       "size": [
         400,
@@ -1104,6 +1106,16 @@
       "flags": {},
       "order": 25,
       "mode": 0,
+      "properties": {
+        "cnr_id": "ComfyUI_LC_ModelBuilder_nodes",
+        "ver": "65f63d895c16afa82017aac1b526e6b3ad980eeb",
+        "Node name for S&R": "LCKrea2SemanticVectorTuner",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.8"
+        }
+      },
       "inputs": [
         {
           "name": "model",
@@ -1128,16 +1140,6 @@
           ]
         }
       ],
-      "properties": {
-        "cnr_id": "ComfyUI_LC_ModelBuilder_nodes",
-        "ver": "65f63d895c16afa82017aac1b526e6b3ad980eeb",
-        "Node name for S&R": "LCKrea2SemanticVectorTuner",
-        "ue_properties": {
-          "widget_ue_connectable": {},
-          "input_ue_unconnectable": {},
-          "version": "7.8"
-        }
-      },
       "widgets_values": [
         "Soft Value",
         1,
@@ -1181,16 +1183,27 @@
       "id": 21,
       "type": "LCShowText",
       "pos": [
-        820,
-        1770
+        810,
+        1750
       ],
       "size": [
         400,
-        210
+        200
       ],
       "flags": {},
       "order": 27,
       "mode": 0,
+      "properties": {
+        "cnr_id": "ComfyUI_LC123_nodes",
+        "ver": "895938d9d166846797b813f56edb0ff8f713696a",
+        "Node name for S&R": "LCShowText",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.8"
+        },
+        "lc_display_text": "Save is off (enabled = false): nothing written."
+      },
       "inputs": [
         {
           "name": "text",
@@ -1205,17 +1218,6 @@
           "links": []
         }
       ],
-      "properties": {
-        "cnr_id": "ComfyUI_LC123_nodes",
-        "ver": "895938d9d166846797b813f56edb0ff8f713696a",
-        "Node name for S&R": "LCShowText",
-        "ue_properties": {
-          "widget_ue_connectable": {},
-          "input_ue_unconnectable": {},
-          "version": "7.8"
-        },
-        "lc_display_text": "Save is off (enabled = false): nothing written."
-      },
       "widgets_values": [
         "Save is off (enabled = false): nothing written."
       ],
@@ -1230,18 +1232,15 @@
       "type": "LCNote",
       "pos": [
         1240,
-        1170
+        1150
       ],
       "size": [
         340,
         350
       ],
       "flags": {},
-      "order": 18,
+      "order": 17,
       "mode": 0,
-      "inputs": [],
-      "outputs": [],
-      "title": "LC Krea2 Semantic Vector Tuner 🎛️",
       "properties": {
         "lc_note": {
           "source": "en",
@@ -1284,6 +1283,9 @@
           "input_ue_unconnectable": {}
         }
       },
+      "inputs": [],
+      "outputs": [],
+      "title": "LC Krea2 Semantic Vector Tuner 🎛️",
       "widgets_values": [
         "English ✏️",
         "## LC Krea2 Semantic Vector Tuner 🎛️\n\n**What is it?**\n- Pushes or pulls parts of one model. Not a merge: it scales the merge's own weights.\n- All sliders at 1.0 = no change, so it's safe to leave in the chain.\n\n**Settings ⚙️**\n- **mode:** **Soft Value** keeps 0 to 2 safe (above 1.0 lands around 1.0 to 1.13x). **Real Value** uses each slider as the real multiplier: small steps only.\n- **low_blocks / mid_blocks / high_blocks:** blocks 0-8, 9-17 and 18-27.\n- **blocks_override:** 28 numbers, one per block, for finer control. Empty = the three zones.\n- **base_scale:** everything that isn't a block or one of the 10 named parts.\n- 💡 Small moves. 1.02 to 1.1 is plenty in Soft Value.\n- **info** lists what got scaled."
@@ -1300,7 +1302,7 @@
       "type": "ModelMergeSimple",
       "pos": [
         1240,
-        1700
+        1680
       ],
       "size": [
         340,
@@ -1311,6 +1313,16 @@
       },
       "order": 26,
       "mode": 4,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.27.0",
+        "Node name for S&R": "ModelMergeSimple",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.8"
+        }
+      },
       "inputs": [
         {
           "name": "model1",
@@ -1336,16 +1348,6 @@
         }
       ],
       "title": "Re-inject 💉",
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.27.0",
-        "Node name for S&R": "ModelMergeSimple",
-        "ue_properties": {
-          "widget_ue_connectable": {},
-          "input_ue_unconnectable": {},
-          "version": "7.8"
-        }
-      },
       "widgets_values": [
         0.25
       ],
@@ -1360,18 +1362,15 @@
       "type": "LCNote",
       "pos": [
         1240,
-        1770
+        1750
       ],
       "size": [
         340,
         200
       ],
       "flags": {},
-      "order": 19,
+      "order": 18,
       "mode": 0,
-      "inputs": [],
-      "outputs": [],
-      "title": "Re-inject 💉",
       "properties": {
         "lc_note": {
           "source": "en",
@@ -1414,6 +1413,9 @@
           "input_ue_unconnectable": {}
         }
       },
+      "inputs": [],
+      "outputs": [],
+      "title": "Re-inject 💉",
       "widgets_values": [
         "English ✏️",
         "## Re-inject 💉 (off by default)\n\n- Mixes **Model 1** (the base, as loaded) back into the final model. Higher **ratio** = more of the base.\n- Softens the spikes, helps break up face lock, and makes the model play nicer with other LoRAs.\n- Suggested settings hover around 0.2 - 0.3, but go wild 🥳\n- Turn it on with **Ctrl+B** on the node."
@@ -1429,7 +1431,7 @@
       "id": 25,
       "type": "LCSpeedBoostKSampler",
       "pos": [
-        1650,
+        1630,
         70
       ],
       "size": [
@@ -1439,6 +1441,16 @@
       "flags": {},
       "order": 28,
       "mode": 0,
+      "properties": {
+        "cnr_id": "ComfyUI_LC123_nodes",
+        "ver": "895938d9d166846797b813f56edb0ff8f713696a",
+        "Node name for S&R": "LCSpeedBoostKSampler",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.8"
+        }
+      },
       "inputs": [
         {
           "name": "model",
@@ -1459,18 +1471,6 @@
           "name": "latent_image",
           "type": "LATENT",
           "link": 13
-        },
-        {
-          "name": "sampler",
-          "shape": 7,
-          "type": "SAMPLER",
-          "link": null
-        },
-        {
-          "name": "positive_half",
-          "shape": 7,
-          "type": "CONDITIONING",
-          "link": null
         },
         {
           "name": "seed",
@@ -1519,6 +1519,18 @@
             "name": "denoise"
           },
           "link": 19
+        },
+        {
+          "name": "sampler",
+          "shape": 7,
+          "type": "SAMPLER",
+          "link": null
+        },
+        {
+          "name": "positive_half",
+          "shape": 7,
+          "type": "CONDITIONING",
+          "link": null
         }
       ],
       "outputs": [
@@ -1530,16 +1542,6 @@
           ]
         }
       ],
-      "properties": {
-        "cnr_id": "ComfyUI_LC123_nodes",
-        "ver": "895938d9d166846797b813f56edb0ff8f713696a",
-        "Node name for S&R": "LCSpeedBoostKSampler",
-        "ue_properties": {
-          "widget_ue_connectable": {},
-          "input_ue_unconnectable": {},
-          "version": "7.8"
-        }
-      },
       "widgets_values": [
         true,
         4,
@@ -1579,7 +1581,7 @@
       "id": 26,
       "type": "LCPromptToConditioningZero",
       "pos": [
-        1650,
+        1630,
         540
       ],
       "size": [
@@ -1591,6 +1593,16 @@
       },
       "order": 24,
       "mode": 0,
+      "properties": {
+        "cnr_id": "ComfyUI_LC123_nodes",
+        "ver": "895938d9d166846797b813f56edb0ff8f713696a",
+        "Node name for S&R": "LCPromptToConditioningZero",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.8"
+        }
+      },
       "inputs": [
         {
           "name": "clip",
@@ -1619,16 +1631,6 @@
           ]
         }
       ],
-      "properties": {
-        "cnr_id": "ComfyUI_LC123_nodes",
-        "ver": "895938d9d166846797b813f56edb0ff8f713696a",
-        "Node name for S&R": "LCPromptToConditioningZero",
-        "ue_properties": {
-          "widget_ue_connectable": {},
-          "input_ue_unconnectable": {},
-          "version": "7.8"
-        }
-      },
       "color": "#232",
       "bgcolor": "#353"
     },
@@ -1636,7 +1638,7 @@
       "id": 27,
       "type": "VAEDecode",
       "pos": [
-        1650,
+        1630,
         580
       ],
       "size": [
@@ -1648,6 +1650,16 @@
       },
       "order": 31,
       "mode": 0,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.45.0",
+        "Node name for S&R": "VAEDecode",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.8"
+        }
+      },
       "inputs": [
         {
           "name": "samples",
@@ -1669,16 +1681,6 @@
           ]
         }
       ],
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.45.0",
-        "Node name for S&R": "VAEDecode",
-        "ue_properties": {
-          "widget_ue_connectable": {},
-          "input_ue_unconnectable": {},
-          "version": "7.8"
-        }
-      },
       "color": "#322",
       "bgcolor": "#533"
     },
@@ -1686,7 +1688,7 @@
       "id": 28,
       "type": "LCNotify",
       "pos": [
-        1650,
+        1630,
         620
       ],
       "size": [
@@ -1696,6 +1698,16 @@
       "flags": {},
       "order": 34,
       "mode": 0,
+      "properties": {
+        "cnr_id": "ComfyUI_LC123_nodes",
+        "ver": "895938d9d166846797b813f56edb0ff8f713696a",
+        "Node name for S&R": "LCNotify",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.8"
+        }
+      },
       "inputs": [
         {
           "name": "any",
@@ -1711,16 +1723,6 @@
           "links": []
         }
       ],
-      "properties": {
-        "cnr_id": "ComfyUI_LC123_nodes",
-        "ver": "895938d9d166846797b813f56edb0ff8f713696a",
-        "Node name for S&R": "LCNotify",
-        "ue_properties": {
-          "widget_ue_connectable": {},
-          "input_ue_unconnectable": {},
-          "version": "7.8"
-        }
-      },
       "widgets_values": [
         "always",
         0.5,
@@ -1740,7 +1742,7 @@
       "id": 29,
       "type": "LCNote",
       "pos": [
-        1650,
+        1630,
         790
       ],
       "size": [
@@ -1748,11 +1750,8 @@
         120
       ],
       "flags": {},
-      "order": 20,
+      "order": 19,
       "mode": 0,
-      "inputs": [],
-      "outputs": [],
-      "title": "LC Notify 🔊",
       "properties": {
         "lc_note": {
           "source": "en",
@@ -1795,6 +1794,9 @@
           "input_ue_unconnectable": {}
         }
       },
+      "inputs": [],
+      "outputs": [],
+      "title": "LC Notify 🔊",
       "widgets_values": [
         "English ✏️",
         "**LC Notify 🔊**\n- hook to any node outlet.\n- plays a selected sound upon completion\n- select from a list of preloaded sounds or place your own in the folder shown below\n\n\n\n```\n📂 ComfyUI/\n│── 📂 custom_nodes\n│   ├── 📂 ComfyUI_LC123_nodes\n│   │      └── 📂 assets\n│   │             └──📂 sounds\n│   │                   └── any .mp3 sound\n```"
@@ -1810,7 +1812,7 @@
       "id": 30,
       "type": "PreviewImage",
       "pos": [
-        1950,
+        1930,
         70
       ],
       "size": [
@@ -1820,6 +1822,16 @@
       "flags": {},
       "order": 33,
       "mode": 0,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.45.0",
+        "Node name for S&R": "PreviewImage",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.8"
+        }
+      },
       "inputs": [
         {
           "name": "images",
@@ -1838,16 +1850,6 @@
           ]
         }
       ],
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.45.0",
-        "Node name for S&R": "PreviewImage",
-        "ue_properties": {
-          "widget_ue_connectable": {},
-          "input_ue_unconnectable": {},
-          "version": "7.8"
-        }
-      },
       "color": "#233",
       "bgcolor": "#355"
     },
@@ -1855,7 +1857,7 @@
       "id": 31,
       "type": "LCLastImageHolder",
       "pos": [
-        2610,
+        2580,
         30
       ],
       "size": [
@@ -1865,6 +1867,16 @@
       "flags": {},
       "order": 35,
       "mode": 0,
+      "properties": {
+        "cnr_id": "ComfyUI_LC123_nodes",
+        "ver": "59f8963b907cbe54a915bffdd6757e23c8c619e5",
+        "Node name for S&R": "LCLastImageHolder",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.8"
+        }
+      },
       "inputs": [
         {
           "name": "new_image",
@@ -1888,16 +1900,6 @@
           ]
         }
       ],
-      "properties": {
-        "cnr_id": "ComfyUI_LC123_nodes",
-        "ver": "59f8963b907cbe54a915bffdd6757e23c8c619e5",
-        "Node name for S&R": "LCLastImageHolder",
-        "ue_properties": {
-          "widget_ue_connectable": {},
-          "input_ue_unconnectable": {},
-          "version": "7.8"
-        }
-      },
       "widgets_values": [
         "hold previous generation",
         "clear_btn"
@@ -1913,7 +1915,7 @@
       "id": 32,
       "type": "LCBatchImageComparer",
       "pos": [
-        2940,
+        2910,
         30
       ],
       "size": [
@@ -1925,6 +1927,17 @@
       },
       "order": 36,
       "mode": 0,
+      "properties": {
+        "cnr_id": "ComfyUI_LC123_nodes",
+        "ver": "59f8963b907cbe54a915bffdd6757e23c8c619e5",
+        "Node name for S&R": "LCBatchImageComparer",
+        "comparer_mode": "Slide",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.8"
+        }
+      },
       "inputs": [
         {
           "label": "Held",
@@ -1948,17 +1961,6 @@
           "links": []
         }
       ],
-      "properties": {
-        "cnr_id": "ComfyUI_LC123_nodes",
-        "ver": "59f8963b907cbe54a915bffdd6757e23c8c619e5",
-        "Node name for S&R": "LCBatchImageComparer",
-        "comparer_mode": "Slide",
-        "ue_properties": {
-          "widget_ue_connectable": {},
-          "input_ue_unconnectable": {},
-          "version": "7.8"
-        }
-      },
       "color": "#324B4B",
       "bgcolor": "#324B4B"
     },
@@ -1966,8 +1968,8 @@
       "id": 33,
       "type": "LCDiffusionModelSave",
       "pos": [
-        1650,
-        1050
+        1630,
+        1030
       ],
       "size": [
         330,
@@ -1976,14 +1978,6 @@
       "flags": {},
       "order": 29,
       "mode": 0,
-      "inputs": [
-        {
-          "name": "model",
-          "type": "MODEL",
-          "link": 8
-        }
-      ],
-      "outputs": [],
       "properties": {
         "cnr_id": "ComfyUI_LC_ModelBuilder_nodes",
         "ver": "43c5ced18a5c02f3388c2952873b1ca47bba5a07",
@@ -1994,6 +1988,14 @@
           "version": "7.8"
         }
       },
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 8
+        }
+      ],
+      "outputs": [],
       "widgets_values": [
         "diffusion_models/LC_Krea2_BlockMerge",
         false,
@@ -2013,19 +2015,16 @@
       "id": 34,
       "type": "LCNote",
       "pos": [
-        1990,
-        1050
+        1970,
+        1030
       ],
       "size": [
         280,
         170
       ],
       "flags": {},
-      "order": 21,
+      "order": 20,
       "mode": 0,
-      "inputs": [],
-      "outputs": [],
-      "title": "LC Diffusion Model Save 💾",
       "properties": {
         "lc_note": {
           "source": "en",
@@ -2068,6 +2067,9 @@
           "input_ue_unconnectable": {}
         }
       },
+      "inputs": [],
+      "outputs": [],
+      "title": "LC Diffusion Model Save 💾",
       "widgets_values": [
         "English ✏️",
         "**LC Diffusion Model Save 💾**\n- Saves the final model (merge, tuner and re-inject, whatever is on) to `output/diffusion_models/`. Model only: no CLIP, no VAE.\n- **enabled** is off so testing never writes a 25 GB file. Turn it on for the one run you want to keep.\n- **embed_workflow** off before you share it, unless you want your graph inside the file."
@@ -2084,10 +2086,10 @@
       "type": "LC Bypasser",
       "pos": [
         1250,
-        1660
+        1640
       ],
       "size": [
-        342.65625,
+        350,
         310
       ],
       "flags": {
@@ -2095,6 +2097,14 @@
       },
       "order": 30,
       "mode": 0,
+      "properties": {
+        "toggleRestriction": "default",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.8",
+          "input_ue_unconnectable": {}
+        }
+      },
       "inputs": [
         {
           "name": "LC Krea2 Block Merge Advanced",
@@ -2156,9 +2166,6 @@
           ]
         }
       ],
-      "properties": {
-        "toggleRestriction": "default"
-      },
       "widgets_values": [
         true,
         true,
@@ -2178,8 +2185,8 @@
       "id": 36,
       "type": "LC Bypasser Panel",
       "pos": [
-        1660,
-        1380
+        1620,
+        1340
       ],
       "size": [
         380,
@@ -2188,6 +2195,13 @@
       "flags": {},
       "order": 32,
       "mode": 0,
+      "properties": {
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.8",
+          "input_ue_unconnectable": {}
+        }
+      },
       "inputs": [
         {
           "name": "hub",
@@ -2202,7 +2216,6 @@
           "links": null
         }
       ],
-      "properties": {},
       "widgets_values": [
         true,
         true,
@@ -2222,18 +2235,16 @@
       "id": 37,
       "type": "LCLabel",
       "pos": [
-        1660,
-        1280
+        1620,
+        1240
       ],
       "size": [
         330,
         63
       ],
       "flags": {},
-      "order": 22,
+      "order": 21,
       "mode": 0,
-      "inputs": [],
-      "outputs": [],
       "properties": {
         "text": "Bypassers 👇🏼",
         "font": "Arial",
@@ -2255,16 +2266,55 @@
         "width": 0,
         "cnr_id": "ComfyUI_LC123_nodes",
         "ver": "1be6138c5ecd35167379e6d09873c3368b4eac70",
-        "ue_properties": {
-          "widget_ue_connectable": {},
-          "input_ue_unconnectable": {}
-        },
         "Node name for S&R": "LCLabel",
         "_w": 330,
-        "_h": 63
+        "_h": 63,
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.8"
+        }
       },
+      "inputs": [],
+      "outputs": [],
       "color": "#fff0",
       "bgcolor": "#fff0"
+    },
+    {
+      "id": 38,
+      "type": "LCTimer",
+      "pos": [
+        0,
+        830
+      ],
+      "size": [
+        370,
+        220
+      ],
+      "flags": {},
+      "order": 22,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "ComfyUI_LC123_nodes",
+        "ver": "3b36f64c",
+        "Node name for S&R": "LCTimer",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.8"
+        },
+        "lc_runs": []
+      },
+      "inputs": [],
+      "outputs": [],
+      "widgets_values": [
+        ""
+      ],
+      "widgets_values_named": {
+        "lc_rt": ""
+      },
+      "color": "#000000",
+      "bgcolor": "#000000"
     }
   ],
   "links": [
@@ -2397,22 +2447,6 @@
       "IMAGE"
     ],
     [
-      23,
-      30,
-      0,
-      28,
-      0,
-      "IMAGE"
-    ],
-    [
-      24,
-      30,
-      0,
-      31,
-      0,
-      "IMAGE"
-    ],
-    [
       25,
       31,
       0,
@@ -2429,11 +2463,19 @@
       "IMAGE"
     ],
     [
+      31,
+      35,
+      0,
+      36,
+      0,
+      "*"
+    ],
+    [
       14,
       16,
       0,
       25,
-      6,
+      4,
       "INT"
     ],
     [
@@ -2441,7 +2483,7 @@
       17,
       0,
       25,
-      7,
+      5,
       "INT"
     ],
     [
@@ -2449,7 +2491,7 @@
       17,
       1,
       25,
-      8,
+      6,
       "FLOAT"
     ],
     [
@@ -2457,7 +2499,7 @@
       17,
       3,
       25,
-      9,
+      7,
       "COMBO"
     ],
     [
@@ -2465,7 +2507,7 @@
       17,
       4,
       25,
-      10,
+      8,
       "COMBO"
     ],
     [
@@ -2473,16 +2515,24 @@
       17,
       2,
       25,
-      11,
+      9,
       "FLOAT"
     ],
     [
+      23,
+      30,
+      0,
+      28,
+      0,
+      "IMAGE"
+    ],
+    [
+      24,
+      30,
+      0,
       31,
-      35,
       0,
-      36,
-      0,
-      "*"
+      "IMAGE"
     ],
     [
       27,
@@ -2522,10 +2572,10 @@
       "id": 1,
       "title": "⚡ Models",
       "bounding": [
-        0,
+        20,
         0,
         370,
-        900
+        770
       ],
       "color": "#2E4A3B",
       "flags": {}
@@ -2534,10 +2584,10 @@
       "id": 2,
       "title": "⚙️ User Settings",
       "bounding": [
-        400,
+        420,
         0,
-        370,
-        1370
+        350,
+        1310
       ],
       "color": "#ffffff",
       "flags": {}
@@ -2549,7 +2599,7 @@
         800,
         0,
         790,
-        1060
+        1050
       ],
       "color": "#191964",
       "flags": {}
@@ -2559,9 +2609,9 @@
       "title": "🎛️ Semantic Tuner + 💉 Re-inject",
       "bounding": [
         800,
-        1100,
+        1080,
         790,
-        900
+        880
       ],
       "color": "#191964",
       "flags": {}
@@ -2570,7 +2620,7 @@
       "id": 5,
       "title": "🧠 Brains",
       "bounding": [
-        1640,
+        1620,
         0,
         930,
         930
@@ -2582,8 +2632,8 @@
       "id": 6,
       "title": "💾 Save Model",
       "bounding": [
-        1640,
-        980,
+        1620,
+        960,
         630,
         250
       ],
@@ -2594,13 +2644,13 @@
   "config": {},
   "extra": {
     "ds": {
-      "scale": 0.3386843580322681,
+      "scale": 0.49586776859505155,
       "offset": [
-        1777.7183512315428,
-        456.85637539907844
+        2006.3932501029822,
+        -874.8124430451787
       ]
     },
-    "frontendVersion": "1.58.5",
+    "frontendVersion": "1.62.3",
     "vision_assistant": {
       "snapshots": []
     },
@@ -2609,7 +2659,14 @@
     "VHS_latentpreview": false,
     "VHS_latentpreviewrate": 0,
     "VHS_MetadataImage": true,
-    "VHS_KeepIntermediate": true
+    "VHS_KeepIntermediate": true,
+    "lc_guides": [
+      {
+        "axis": "y",
+        "v": 1960,
+        "kind": "node"
+      }
+    ]
   },
   "extensions": {
     "seed_widgets": {

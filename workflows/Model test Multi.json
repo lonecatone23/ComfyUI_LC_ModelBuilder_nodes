@@ -1,7 +1,7 @@
 {
   "id": "178e0e12-f29c-4f5e-8e38-f1cc019fa392",
   "revision": 0,
-  "last_node_id": 151,
+  "last_node_id": 152,
   "last_link_id": 327,
   "nodes": [
     {
@@ -55,7 +55,7 @@
     },
     {
       "id": 1,
-      "type": "ShowText|pysssss",
+      "type": "LCShowText",
       "pos": [
         -2180,
         -1710
@@ -69,6 +69,7 @@
       "mode": 0,
       "inputs": [
         {
+          "localized_name": "text",
           "name": "text",
           "type": "STRING",
           "link": 260
@@ -76,8 +77,8 @@
       ],
       "outputs": [
         {
-          "name": "STRING",
-          "shape": 6,
+          "localized_name": "text",
+          "name": "text",
           "type": "STRING",
           "links": [
             140,
@@ -91,9 +92,9 @@
         }
       ],
       "properties": {
-        "cnr_id": "comfyui-custom-scripts",
-        "ver": "609f3afaa74b2f88ef9ce8d939626065e3247469",
-        "Node name for S&R": "ShowText|pysssss",
+        "cnr_id": "ComfyUI_LC123_nodes",
+        "ver": "3b36f64c",
+        "Node name for S&R": "LCShowText",
         "ue_properties": {
           "widget_ue_connectable": {},
           "input_ue_unconnectable": {},
@@ -101,7 +102,13 @@
         }
       },
       "color": "#232",
-      "bgcolor": "#353"
+      "bgcolor": "#353",
+      "widgets_values": [
+        ""
+      ],
+      "widgets_values_named": {
+        "text": ""
+      }
     },
     {
       "id": 15,
@@ -3801,6 +3808,42 @@
       },
       "color": "#2E3A46",
       "bgcolor": "#2E3A46"
+    },
+    {
+      "id": 152,
+      "type": "LCTimer",
+      "pos": [
+        -3220,
+        -1300
+      ],
+      "size": [
+        370,
+        220
+      ],
+      "flags": {},
+      "order": 58,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "cnr_id": "ComfyUI_LC123_nodes",
+        "ver": "3b36f64c",
+        "Node name for S&R": "LCTimer",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "version": "7.8"
+        },
+        "lc_runs": []
+      },
+      "widgets_values": [
+        ""
+      ],
+      "widgets_values_named": {
+        "lc_rt": ""
+      },
+      "color": "#000000",
+      "bgcolor": "#000000"
     }
   ],
   "links": [
