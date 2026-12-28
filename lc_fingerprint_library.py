@@ -198,8 +198,8 @@ def _keymaps():
                 try:
                     j = json.load(open(os.path.join(d, fn), encoding="utf-8"))
                     out[j["family"]] = j
-                except Exception:
-                    pass
+                except Exception as lc_err:
+                    print(f"[LC ModelBuilder] Warning: fingerprint key map {fn} can't be read, skipped: {type(lc_err).__name__}: {lc_err}")
     return out
 
 

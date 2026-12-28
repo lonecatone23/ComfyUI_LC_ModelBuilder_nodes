@@ -111,16 +111,21 @@ def _preset_choices(d=_PRESET_DIR, builtin_names=None) -> list[str]:
     return out
 
 
+def _number(x, at: int) -> float:
+    """One value of a typed curve. A typo stops the node: dropping it would move every value after it."""
+    try:
+        return float(x)
+    except (TypeError, ValueError):
+        raise ValueError(f"LC ModelBuilder: value {at} of the curve is {str(x)[:40]!r}, which isn't a number. Fix it and run again.") from None
+
+
 def parse_curve(text) -> list[float]:
     if text is None:
         return []
     if isinstance(text, (list, tuple)):
         out = []
         for x in text:
-            try:
-                out.append(float(x))
-            except (TypeError, ValueError):
-                pass
+            out.append(_number(x, len(out) + 1))
         return out
     s = str(text).replace("[", " ").replace("]", " ").replace("\n", ",")
     out = []
@@ -128,10 +133,7 @@ def parse_curve(text) -> list[float]:
         part = part.strip()
         if not part:
             continue
-        try:
-            out.append(float(part))
-        except ValueError:
-            continue
+        out.append(_number(part, len(out) + 1))
     return out
 
 

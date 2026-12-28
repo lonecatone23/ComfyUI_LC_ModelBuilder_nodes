@@ -68,11 +68,14 @@ PRESETS = ["Full", *_GROUPS, _TAME, "Custom"]
 
 def _parse_curve(text, n=NUM_BLOCKS) -> list[float]:
     vals = []
-    for part in str(text or "").replace("\n", ",").split(","):
+    for part in str(text or "").replace("[", " ").replace("]", " ").replace("\n", ",").split(","):
+        part = part.strip()
+        if not part:
+            continue
         try:
-            vals.append(float(part.strip()))
-        except ValueError:
-            pass
+            vals.append(float(part))
+        except ValueError:  # dropping it would move every weight after it up one block
+            raise ValueError(f"LC ModelBuilder: block weight {len(vals) + 1} is {part[:40]!r}, which isn't a number. Fix it and run again.") from None
     if len(vals) != n:
         vals = (vals + [1.0] * n)[:n]
     return [max(0.0, min(2.0, v)) for v in vals]

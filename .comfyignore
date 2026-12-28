@@ -13,3 +13,4 @@ Thumbs.db
 install_backups/
 node.zip
 .git_WRONG_NESTED/
+tests/
